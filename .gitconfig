@@ -6,3 +6,5 @@ email = 37311893+Gnarus-G@users.noreply.github.com
 
 [pull]
 rebase = true
+[init]
+	defaultBranch = main
