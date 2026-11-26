@@ -109,9 +109,11 @@ the branch"). A PR you authored gets a comment, not an approval.
 
 ## 6. A fix you write goes through the council too
 
-After you fix findings, commit, then run steps 2–4 on that commit before
-pushing. Push only after the council's confirmed findings are fixed or
-recorded as decisions.
+A fix brief cites the rule it implements (a spec line, a required-features
+section); a behaviour the rules do not settle goes to the council before
+the brief. After you fix findings, commit, then run steps 2–4 on that
+commit before pushing. Push only after the council's confirmed findings
+are fixed or recorded as decisions.
 
 ## Traps
 
