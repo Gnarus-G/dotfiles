@@ -107,7 +107,9 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/usr/bin/sg video -c 'brightne
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("/usr/bin/sg video -c 'brightnessctl set +5%'"), { repeating = true })
 -- Vype push-to-talk: vyped can't see keys on Wayland, so the compositor drives it.
 hl.bind("F9", hl.dsp.exec_cmd("$HOME/d/vype/target/release/vypec start"))
-hl.bind("F9", hl.dsp.exec_cmd("$HOME/d/vype/target/release/vypec stop"), { release = true })
+hl.bind("F9", hl.dsp.exec_cmd("$HOME/d/vype/target/release/vypec stop"),
+  -- transparent: wtype's keystrokes would otherwise shadow the release bind.
+  { release = true, transparent = true, ignore_mods = true })
 -- Reload doesn't re-run hyprland.start, so reroll the wallpaper here too.
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(
   "hyprctl reload && pkill -USR2 -x waybar; sh \"$HOME/.config/hypr/random-wallpaper.sh\""))
