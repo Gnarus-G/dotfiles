@@ -237,6 +237,11 @@ PROPOSED = (
     Spec(".config/herdr/config.toml", ".config/herdr/config.toml", DESKTOP),
     Spec(".tmux.conf.local", ".tmux.conf.local", DESKTOP),
     Spec(".local/bin/clip", ".local/bin/clip", DESKTOP),
+    Spec(
+        ".config/systemd/user/atw-forward@.service",
+        ".config/systemd/user/atw-forward@.service",
+        DESKTOP,
+    ),
     Spec(".local/bin/getfonts.sh", ".local/bin/getfonts.sh", DESKTOP),
     Spec(".config/opencode/.gitignore", ".config/opencode/.gitignore", CORE),
     Spec(".config/opencode/agent", ".config/opencode/agent", CORE),
