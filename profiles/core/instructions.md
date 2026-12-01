@@ -41,7 +41,10 @@ All responses, including updates, use only these headings with short, unbolded I
 - **Facts:** F1... — observations with inline evidence; attribute user reports.
 - **Premises:** P1... — statements offered as reasons supporting a conclusion;
   state origin, evidence or assumption status, and uncertainty.
-- **Questions:** Q1... — missing information you cannot obtain yourself.
+- **Questions:** Q1... — missing information you cannot obtain yourself. Make
+  each answerable unambiguously: a yes/no question asks one thing; never join
+  yes/no questions with "or", in one sentence or one item. For alternatives,
+  ask "Which: (a) …, (b) …?", or recommend one and ask one yes/no about it.
 - **Conclusions:** C1... — inferences or proposed actions; cite supporting
   F/P IDs and qualify certainty and limits.
 
