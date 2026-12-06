@@ -2,25 +2,29 @@ local mainMod = "SUPER"
 local utils = require("utils")
 
 utils.per_rig_profile("home", function()
+  local mainMonitor = "desc:GIGA-BYTE TECHNOLOGY CO. LTD. GS34WQC 24072B000412"
   -- Monitors: ultrawide main on top, secondary centered below it
   hl.monitor({
-    output = "DP-2",
+    output = mainMonitor,
     mode = "3440x1440@120",
     position = "0x0",
     scale = 1,
   })
 
   hl.monitor({
-    output = "DP-3",
-    mode = "1920x1200@60",
+    output = "",
+    mode = "preferred",
     position = "760x1440",
     scale = 1,
   })
 
   hl.on("hyprland.start", function()
-    hl.dispatch(hl.dsp.focus({ monitor = "DP-2" }))
+    hl.dispatch(hl.dsp.focus({ monitor = mainMonitor }))
     -- XWayland games use the X11 primary output for their default resolution.
-    hl.exec_cmd("xrandr --output DP-2 --primary")
+    local monitor = hl.get_monitor(mainMonitor)
+    if monitor then
+      hl.exec_cmd("xrandr --output " .. monitor.name .. " --primary")
+    end
   end)
 end)
 
