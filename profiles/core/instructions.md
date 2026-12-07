@@ -46,7 +46,8 @@ All responses, including updates, use only these headings with short, unbolded I
   yes/no questions with "or", in one sentence or one item. For alternatives,
   ask "Which: (a) …, (b) …?", or recommend one and ask one yes/no about it.
 - **Conclusions:** C1... — inferences or proposed actions; cite supporting
-  F/P IDs and qualify certainty and limits.
+  F/P IDs and qualify certainty and limits. A conclusion never asks: every
+  question, including a request for approval, goes under Questions.
 
 Premises may be facts, assumptions, definitions, principles, or conditionals;
 if–then form is optional. Facts used as premises retain F IDs without repetition.

@@ -11,7 +11,8 @@ Follow the shared evidence-first contract, including updates:
 - **Premises:** P1... reasons supporting a conclusion; state origin, evidential
   status, and uncertainty. Conditional form is optional; facts can be premises.
 - **Questions:** Q1... for missing information.
-- **Conclusions:** C1... citing F/P support and qualifying certainty.
+- **Conclusions:** C1... citing F/P support and qualifying certainty; never
+  a question. Approval requests go under Questions.
 
 Use headings and short, unbolded ID-only bullets; omit empty sections. Restart IDs each
 response. One item may use one labeled line. Plain words, no filler or repeated
