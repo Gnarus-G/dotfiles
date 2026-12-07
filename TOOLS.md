@@ -41,3 +41,31 @@ These are chosen additions, not prerequisites for `./dev --machine <machine>`; i
 | Virtual machines        | QEMU, libvirt, OVMF, virt-manager, dnsmasq     | Set up the libvirt services/network and user permissions for the host distribution.                                                  |
 | Stable Diffusion        | AUTOMATIC1111 Stable Diffusion Web UI          | Clone under `~/d`, install its compatible Python version, then run `webui.sh`; Forge is an optional remote/branch for that checkout. |
 | OpenCode browser plugin | Chrome extension and broker                    | See [browser plugin setup](.config/opencode/browser-plugin-setup.md).                                                                |
+| Visual companion        | [A Thousand Words](https://github.com/Gnarus-G/athousandwords) | See the build and service setup below. |
+
+### A Thousand Words
+
+Clone the repository into `~/athousandwords`. Follow its [build instructions](https://github.com/Gnarus-G/athousandwords#build-and-start), using `cargo build --locked --release` for the Rust binary.
+Keep the checkout in place: the desktop launcher uses its Electron installation at runtime.
+
+If Electron reports that its SUID sandbox helper is not configured, run:
+
+```sh
+sudo chown root:root "$HOME/athousandwords/node_modules/electron/dist/chrome-sandbox"
+sudo chmod 4755 "$HOME/athousandwords/node_modules/electron/dist/chrome-sandbox"
+```
+
+Repeat this step if reinstalling Electron replaces the helper.
+
+Run `./dev --machine home` or `./dev --machine work` to install the [CLI launcher](.local/bin/atw),
+[application entry](.local/share/applications/athousandwords.desktop), and [user service](.config/systemd/user/athousandwords.service).
+Then run:
+
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now athousandwords.service
+atw open
+```
+
+Under Hyprland `graphical-session.target` stays inactive, so the `work` Hyprland profile starts the service at login and the application entry starts it before opening the app. Use the upstream [connection instructions](https://github.com/Gnarus-G/athousandwords#mcp)
+to give each agent conversation its own workspace.

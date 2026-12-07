@@ -235,6 +235,17 @@ PROPOSED = (
     Spec(".config/herdr/config.toml", ".config/herdr/config.toml", DESKTOP),
     Spec(".tmux.conf.local", ".tmux.conf.local", DESKTOP),
     Spec(".local/bin/clip", ".local/bin/clip", DESKTOP),
+    Spec(".local/bin/atw", ".local/bin/atw", DESKTOP),
+    Spec(
+        ".config/systemd/user/athousandwords.service",
+        ".config/systemd/user/athousandwords.service",
+        DESKTOP,
+    ),
+    Spec(
+        ".local/share/applications/athousandwords.desktop",
+        ".local/share/applications/athousandwords.desktop",
+        DESKTOP,
+    ),
     Spec(
         ".config/systemd/user/atw-forward@.service",
         ".config/systemd/user/atw-forward@.service",

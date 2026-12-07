@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=A Thousand Words
+Comment=Visual companion for agents
+Exec=sh -c "systemctl --user start athousandwords.service; exec atw open"
+TryExec=atw
+Icon=applications-graphics
+Categories=Graphics;Development;
+Terminal=false
