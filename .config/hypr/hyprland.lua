@@ -69,6 +69,11 @@ utils.per_rig_profile("work", function()
     command = "google-chrome --profile-directory=Default --app-id=gihbcihffcakeinimjdnfmimileelame",
     class = "chrome-gihbcihffcakeinimjdnfmimileelame-Default",
   })
+
+  -- graphical-session.target stays inactive under Hyprland, so its WantedBy never fires.
+  hl.on("hyprland.start", function()
+    hl.exec_cmd("systemctl --user start athousandwords.service")
+  end)
 end)
 
 utils.per_rig_profile("home", function()
