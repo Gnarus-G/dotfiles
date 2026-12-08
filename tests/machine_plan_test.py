@@ -96,10 +96,16 @@ def test_proposed_machine_policy_exposes_only_available_capabilities():
     work = {action.target for action in plan("work", PROPOSED, {})}
 
     assert ".claude/CLAUDE.md" in remote
+    assert ".gemini/GEMINI.md" in remote
     assert ".agents/skills/tts" not in remote
+    assert ".gemini/config/skills/tts" not in remote
     assert ".config/opencode/tools/screenshot.ts" not in remote
     assert ".config/opencode/opencode.json" in remote
-    assert {".agents/skills/tts", ".config/opencode/tools/screenshot.ts"} <= home & work
+    assert {
+        ".agents/skills/tts",
+        ".gemini/config/skills/tts",
+        ".config/opencode/tools/screenshot.ts",
+    } <= home & work
     assert ".claude/rules/jbcontext.md" not in remote | home | work
     assert ".local/bin/ghostty" in work
     assert ".local/bin/ghostty" not in remote | home
@@ -109,7 +115,12 @@ def test_proposed_machine_policy_exposes_only_available_capabilities():
 def test_revise_prompts_replaces_retired_links(machine, tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
-    directories = (".agents/skills", ".claude/skills", ".config/opencode/skills")
+    directories = (
+        ".agents/skills",
+        ".claude/skills",
+        ".config/opencode/skills",
+        ".gemini/config/skills",
+    )
     for directory in directories:
         target = home / directory / "prompt-correction"
         target.parent.mkdir(parents=True)
@@ -220,6 +231,70 @@ def test_fx_settings_are_repository_managed_on_every_machine(machine, tmp_path):
 
 
 @pytest.mark.parametrize("machine", ["remote", "home", "work"])
+def test_antigravity_settings_are_repository_managed_on_every_machine(machine, tmp_path):
+    repo = Path(__file__).resolve().parents[1]
+    root = tmp_path / "repo"
+    for layer in ("profiles/core", "profiles/desktop"):
+        src = repo / layer / ".gemini/antigravity-cli/settings.json"
+        dst = root / layer / ".gemini/antigravity-cli/settings.json"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(src.read_bytes())
+    home = tmp_path / "home"
+    target = home / ".gemini/antigravity-cli/settings.json"
+    target.parent.mkdir(parents=True)
+    original = (
+        json.dumps(
+            {
+                "gcp": {"project": "ramp-495720", "location": "us"},
+                "model": "Gemini 4 Neon (High)",
+                "trustedWorkspaces": ["/tmp/work"],
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+    target.write_text(original)
+
+    effects = install(root, home, machine, ())
+
+    assert effects
+    assert target.is_file() and not target.is_symlink()
+    assert target.stat().st_mode & 0o777 == 0o600
+    config = json.loads(target.read_text())
+    assert config["gcp"] == {"project": "ramp-495720", "location": "us"}
+    assert config["model"] == "Gemini 4 Neon (High)"
+    assert config["trustedWorkspaces"] == ["/tmp/work"]
+    assert config["allowNonWorkspaceAccess"] is True
+    assert config["colorScheme"] == "tokyo night"
+    assert config["editorMode"] == "vim"
+    assert config["statusLine"] == {
+        "type": "command",
+        "command": "bash $HOME/.claude/statusline-command.sh",
+    }
+    if machine == "remote":
+        assert "notifications" not in config
+    else:
+        assert config["notifications"] is True
+    assert install(root, home, machine, ()) == ()
+    machine_history.undo(root, home, machine)
+    assert target.read_text() == original
+
+
+def test_antigravity_settings_refuse_symlinked_file(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    home = tmp_path / "home"
+    target = home / ".gemini/antigravity-cli/settings.json"
+    target.parent.mkdir(parents=True)
+    external = tmp_path / "external.json"
+    external.write_text("{}\n")
+    target.symlink_to(external)
+
+    with pytest.raises(ValueError, match="regular settings file"):
+        install(root, home, "remote", ())
+    assert target.is_symlink()
+
+
+@pytest.mark.parametrize("machine", ["remote", "home", "work"])
 def test_claude_subagent_models_on_work_and_remote(machine, tmp_path):
     root = Path(__file__).resolve().parents[1]
     settings = json.loads(
@@ -249,10 +324,13 @@ def test_instruction_fragments_and_json_overlays_are_machine_scoped():
     remote = render(root, "remote")
     home = render(root, "home")
     work = render(root, "work")
+    assert b"gnarus-tts" not in remote[bundle_source("remote", "antigravity.md")]
+    assert b"gnarus-tts" in work[bundle_source("work", "antigravity.md")]
     assert b"gnarus-tts" not in remote[bundle_source("remote", "claude.md")]
     assert b"gnarus-tts" in work[bundle_source("work", "claude.md")]
     assert b"claude-implement" in work[bundle_source("work", "codex.md")]
     assert b"claude-implement" not in remote[bundle_source("remote", "codex.md")]
+    assert b'"context7-mcp"' in remote[bundle_source("remote", "opencode.json")]
     assert b'"convex"' not in remote[bundle_source("remote", "opencode.json")]
     assert b'"convex"' in work[bundle_source("work", "opencode.json")]
     home_agents = json.loads(home[bundle_source("home", "opencode.json")])["agents"]
@@ -425,6 +503,9 @@ def test_skill_inventory_covers_each_source_set():
     assert {item.target for item in PROPOSED} >= {
         f".config/opencode/skills/{name}" for name in shared - {"tmux-processes"}
     }
+    assert {item.target for item in PROPOSED} >= {
+        f".gemini/config/skills/{name}" for name in shared
+    }
 
 
 def test_opencode_migration_accounts_for_all_top_level_entries():
@@ -461,6 +542,9 @@ def test_install_in_empty_home_is_idempotent_and_remote_excludes_desktop(tmp_pat
     assert (home / ".claude/CLAUDE.md").resolve() == root / bundle_source(
         "remote", "claude.md"
     )
+    assert (home / ".gemini/GEMINI.md").resolve() == root / bundle_source(
+        "remote", "antigravity.md"
+    )
     assert (home / ".config/opencode/opencode.json").resolve() == root / bundle_source(
         "remote", "opencode.json"
     )
@@ -468,6 +552,7 @@ def test_install_in_empty_home_is_idempotent_and_remote_excludes_desktop(tmp_pat
     assert not (home / ".agents/skills/computer-use").exists()
     assert not (home / ".claude/skills/computer-use").exists()
     assert not (home / ".config/opencode/skills/computer-use").exists()
+    assert not (home / ".gemini/config/skills/computer-use").exists()
     assert not (home / ".config/opencode/tools/screenshot.ts").exists()
     assert not (home / ".pi/agent/extensions/tmux-panes.ts").exists()
     assert install(root, home, "remote") == ()
@@ -483,11 +568,15 @@ def test_install_desktop_in_empty_home_is_idempotent(tmp_path, machine):
     assert (home / ".claude/CLAUDE.md").resolve() == root / bundle_source(
         machine, "claude.md"
     )
+    assert (home / ".gemini/GEMINI.md").resolve() == root / bundle_source(
+        machine, "antigravity.md"
+    )
     assert (home / ".agents/skills/tts").resolve() == root / ".agents/skills/tts"
     for target in (
         ".agents/skills/computer-use",
         ".claude/skills/computer-use",
         ".config/opencode/skills/computer-use",
+        ".gemini/config/skills/computer-use",
     ):
         assert (home / target).resolve() == root / ".agents/skills/computer-use"
     assert (
@@ -529,12 +618,21 @@ def test_canonical_mcp_servers_reach_every_desktop_harness(tmp_path):
     home.mkdir()
 
     install(root, home, "home")
-    canonical = json.loads((root / ".config/mcp/mcp.json").read_text())["mcpServers"]
+    canonical = mcp_servers.servers(root, "home")
+    assert set(canonical) == {"context7-mcp", "convex", "playwright"}
 
-    assert (home / ".pi/agent/mcp.json").resolve() == root / ".config/mcp/mcp.json"
+    expected_bundle = root / bundle_source("home", "mcp.json")
+    assert (home / ".config/mcp/mcp.json").resolve() == expected_bundle
+    assert (home / ".pi/agent/mcp.json").resolve() == expected_bundle
+    assert json.loads((home / ".pi/agent/mcp.json").read_text())["mcpServers"] == canonical
     claude = json.loads((home / ".claude.json").read_text())
+    assert claude["mcpServers"]["context7-mcp"] == canonical["context7-mcp"]
     assert claude["mcpServers"]["playwright"] == canonical["playwright"]
+    antigravity = json.loads((home / ".gemini/config/mcp_config.json").read_text())
+    assert antigravity["mcpServers"]["context7-mcp"] == canonical["context7-mcp"]
+    assert antigravity["mcpServers"]["playwright"] == canonical["playwright"]
     codex = (home / ".codex/config.toml").read_text()
+    assert "[mcp_servers.context7-mcp]" in codex
     assert "[mcp_servers.playwright]" in codex
     opencode = json.loads((home / ".config/opencode/opencode.json").read_text())
     playwright = canonical["playwright"]
@@ -542,29 +640,53 @@ def test_canonical_mcp_servers_reach_every_desktop_harness(tmp_path):
         playwright["command"],
         *playwright["args"],
     ]
+    assert "context7-mcp" in opencode["mcp"]
 
 
-def test_remote_machine_carries_no_mcp_servers(tmp_path):
+def test_remote_machine_carries_only_core_mcp_servers(tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
     home.mkdir()
 
     install(root, home, "remote")
+    canonical = mcp_servers.servers(root, "remote")
+    assert set(canonical) == {"context7-mcp"}
 
-    assert not (home / ".pi/agent/mcp.json").exists()
-    assert not (home / ".claude.json").exists()
-    assert not (home / ".codex/config.toml").exists()
+    expected_bundle = root / bundle_source("remote", "mcp.json")
+    assert (home / ".config/mcp/mcp.json").resolve() == expected_bundle
+    assert (home / ".pi/agent/mcp.json").resolve() == expected_bundle
+    pi_mcp = json.loads((home / ".pi/agent/mcp.json").read_text())["mcpServers"]
+    assert set(pi_mcp) == {"context7-mcp"}
+    claude = json.loads((home / ".claude.json").read_text())["mcpServers"]
+    assert set(claude) == {"context7-mcp"}
+    antigravity = json.loads((home / ".gemini/config/mcp_config.json").read_text())[
+        "mcpServers"
+    ]
+    assert set(antigravity) == {"context7-mcp"}
+    codex = (home / ".codex/config.toml").read_text()
+    assert "[mcp_servers.context7-mcp]" in codex
+    assert "[mcp_servers.playwright]" not in codex
+    assert "[mcp_servers.convex]" not in codex
+    opencode = json.loads((home / ".config/opencode/opencode.json").read_text())["mcp"]
+    assert set(opencode) == {"context7-mcp"}
 
 
 def test_merging_keeps_the_harness_own_state():
     entries = {"playwright": {"command": "npx", "args": ["-y", "@playwright/mcp"]}}
     claude = json.loads(mcp_servers.claude_state('{"projects": {"/tmp": {}}}', entries))
+    antigravity = json.loads(
+        mcp_servers.antigravity_state(
+            '{"mcpServers": {"local-tool": {"command": "local"}}}', entries
+        )
+    )
     codex = mcp_servers.codex_state(
         'model = "x"\n[projects."/tmp"]\ntrust_level = "trusted"\n', entries
     )
 
     assert claude["projects"] == {"/tmp": {}}
     assert claude["mcpServers"] == entries
+    assert antigravity["mcpServers"]["local-tool"] == {"command": "local"}
+    assert antigravity["mcpServers"]["playwright"] == entries["playwright"]
     assert 'model = "x"' in codex
     assert 'trust_level = "trusted"' in codex
     assert "[mcp_servers.playwright]" in codex
@@ -573,9 +695,11 @@ def test_merging_keeps_the_harness_own_state():
 def test_merging_twice_changes_nothing():
     entries = {"playwright": {"command": "npx", "args": ["-y", "@playwright/mcp"]}}
     claude = mcp_servers.claude_state("", entries)
+    antigravity = mcp_servers.antigravity_state("", entries)
     codex = mcp_servers.codex_state("", entries)
 
     assert mcp_servers.claude_state(claude, entries) == claude
+    assert mcp_servers.antigravity_state(antigravity, entries) == antigravity
     assert mcp_servers.codex_state(codex, entries) == codex
 
 

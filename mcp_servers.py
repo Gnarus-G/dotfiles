@@ -1,8 +1,8 @@
 """Distribute one canonical MCP server list to every harness.
 
 Pi and OpenCode read a file the dotfiles link, so they need nothing here.
-Claude Code and Codex keep their servers in files they own and rewrite, so
-their entries are merged into place instead of linked.
+Claude Code, Codex, and Antigravity keep their servers in files they own and
+rewrite, so their entries are merged into place instead of linked.
 """
 
 import json
@@ -12,6 +12,8 @@ from pathlib import Path
 CANONICAL = ".config/mcp/mcp.json"
 CLAUDE_CONFIG = ".claude.json"
 CODEX_CONFIG = ".codex/config.toml"
+ANTIGRAVITY_CONFIG = ".gemini/config/mcp_config.json"
+MACHINES = ("remote", "home", "work")
 
 
 @dataclass(frozen=True)
@@ -22,12 +24,19 @@ class Merge:
     updated: str = ""
 
 
-def servers(root: Path) -> dict[str, dict]:
-    """Read the canonical server list; an absent file means no servers."""
-    path = root / CANONICAL
-    if not path.exists():
-        return {}
-    return json.loads(path.read_text()).get("mcpServers", {})
+def servers(root: Path, machine: str) -> dict[str, dict]:
+    """Compose machine-scoped MCP servers from core, desktop, and machine layers."""
+    if machine not in MACHINES:
+        raise ValueError(f"unknown machine: {machine}")
+    layers = [root / "profiles/core" / CANONICAL]
+    if machine != "remote":
+        layers.append(root / "profiles/desktop" / CANONICAL)
+    layers.append(root / f"profiles/{machine}" / CANONICAL)
+    entries: dict[str, dict] = {}
+    for layer in layers:
+        if layer.exists():
+            entries.update(json.loads(layer.read_text()).get("mcpServers", {}))
+    return entries
 
 
 def opencode_entries(entries: dict[str, dict]) -> dict[str, dict]:
@@ -90,8 +99,17 @@ def _replace_codex_table(text: str, name: str, entry: dict) -> str:
     return "\n".join(lines[:start] + table + lines[end:]) + "\n"
 
 
+def antigravity_state(text: str, entries: dict[str, dict]) -> str:
+    """Return ~/.gemini/config/mcp_config.json text with canonical servers merged in."""
+    return claude_state(text, entries)
+
+
 def _changes(home: Path, entries: dict[str, dict]):
-    for target, state in ((CLAUDE_CONFIG, claude_state), (CODEX_CONFIG, codex_state)):
+    for target, state in (
+        (CLAUDE_CONFIG, claude_state),
+        (CODEX_CONFIG, codex_state),
+        (ANTIGRAVITY_CONFIG, antigravity_state),
+    ):
         path = home / target
         existed = path.exists()
         current = path.read_text() if existed else ""

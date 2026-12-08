@@ -48,7 +48,7 @@ def test_claude_prompt_does_not_offer_codex_delegation():
 def test_fanout_and_squash_rules_reach_every_harness():
     for machine in ("remote", "home", "work"):
         bundle = render(ROOT, machine)
-        for name in ("claude.md", "codex.md", "pi.md"):
+        for name in ("antigravity.md", "claude.md", "codex.md", "pi.md"):
             prompt = bundle[bundle_source(machine, name)].decode()
             assert "## Subagents" in prompt
             assert "parallel subagents in one batch" in prompt
@@ -59,7 +59,7 @@ def test_fanout_and_squash_rules_reach_every_harness():
 def test_git_wt_is_the_worktree_standard_for_every_harness():
     for machine in ("remote", "home", "work"):
         bundle = render(ROOT, machine)
-        for name in ("claude.md", "codex.md", "pi.md"):
+        for name in ("antigravity.md", "claude.md", "codex.md", "pi.md"):
             prompt = bundle[bundle_source(machine, name)].decode()
             assert "## Worktrees" in prompt
             assert "`git wt -b <branch>`" in prompt
@@ -71,7 +71,7 @@ def test_git_wt_is_the_worktree_standard_for_every_harness():
 def test_evidence_first_reaches_every_machine_and_harness():
     for machine in ("remote", "home", "work"):
         bundle = render(ROOT, machine)
-        for name in ("claude.md", "codex.md", "pi.md"):
+        for name in ("antigravity.md", "claude.md", "codex.md", "pi.md"):
             prompt = bundle[bundle_source(machine, name)].decode()
             assert "## Evidence-first responses" in prompt
             assert "**Facts:** F1..." in prompt

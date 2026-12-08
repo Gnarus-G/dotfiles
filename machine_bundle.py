@@ -62,13 +62,12 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
     machine_json = root / f"profiles/{machine}/.config/opencode/opencode.json"
     if machine_json.exists():
         config = merge(config, json.loads(machine_json.read_text()))
-    if machine != "remote":
-        entries = mcp_servers.servers(root)
-        if entries:
-            config["mcp"] = {
-                **config.get("mcp", {}),
-                **mcp_servers.opencode_entries(entries),
-            }
+    entries = mcp_servers.servers(root, machine)
+    if entries:
+        config["mcp"] = {
+            **config.get("mcp", {}),
+            **mcp_servers.opencode_entries(entries),
+        }
     claude_settings = json.loads(
         (root / "profiles/core/.claude/settings.json").read_text()
     )
@@ -80,6 +79,7 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
     if machine_claude.exists():
         claude_settings = merge(claude_settings, json.loads(machine_claude.read_text()))
     return {
+        bundle_source(machine, "antigravity.md"): shared.encode(),
         bundle_source(machine, "claude.md"): shared.encode(),
         bundle_source(machine, "codex.md"): (
             shared.rstrip() + ("\n\n" + codex if codex else "") + "\n"
@@ -87,6 +87,9 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
         bundle_source(machine, "pi.md"): shared.encode(),
         bundle_source(machine, "claude-settings.json"): (
             json.dumps(claude_settings, indent=2, ensure_ascii=False) + "\n"
+        ).encode(),
+        bundle_source(machine, "mcp.json"): (
+            json.dumps({"mcpServers": entries}, indent=2, ensure_ascii=False) + "\n"
         ).encode(),
         bundle_source(machine, "opencode.json"): (
             json.dumps(config, indent=2, ensure_ascii=False) + "\n"

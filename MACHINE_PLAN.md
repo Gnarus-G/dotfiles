@@ -25,22 +25,32 @@ One main branch holds both common sources and scoped overlays:
 
 | Output | Shared source | Desktop addition |
 | --- | --- | --- |
-| Claude / Pi prompt | `profiles/core/instructions.md` | `profiles/desktop/instructions.md` |
+| Antigravity / Claude / Pi prompt | `profiles/core/instructions.md` | `profiles/desktop/instructions.md` |
 | Codex prompt | Shared + desktop prompt | `profiles/desktop/codex.md` |
 | Claude settings | `profiles/core/.claude/settings.json` | `.claude/settings.json` |
+| MCP servers | `profiles/core/.config/mcp/mcp.json` | `profiles/desktop/.config/mcp/mcp.json` |
 | OpenCode JSON | `profiles/core/.config/opencode/opencode.json` | `profiles/desktop/.config/opencode/opencode.json` |
 
 `machine_bundle.py` composes these in memory for the preview. Installation
-writes only the five machine-specific outputs under the ignored
+writes only the seven machine-specific outputs under the ignored
 `.machine-generated/<machine>/` directory and links them into the home. JSON
 objects merge recursively; arrays and scalars replace their base values.
 The `machine-config` skill describes where to put a new tool's instructions,
-JSON fields, and capability links. For example, the desktop MCP servers
-appear in home/work OpenCode config but not in remote's rendered config.
+JSON fields, and capability links. For example, desktop MCP servers (`convex`,
+`playwright`) appear in home/work configs while `remote` receives only the core
+MCP servers (`context7-mcp`).
+Antigravity CLI settings are merged into the regular
+`~/.gemini/antigravity-cli/settings.json` file from
+`profiles/core/.gemini/antigravity-cli/settings.json` and
+`profiles/desktop/.gemini/antigravity-cli/settings.json` without overwriting
+machine-local keys (`gcp`, `model`, `trustedWorkspaces`).
 
-MCP servers live once in `.config/mcp/mcp.json`. Pi and OpenCode read the
-linked file; `mcp_servers.py` merges the same entries into `~/.claude.json`
-and `~/.codex/config.toml`, which those harnesses own and rewrite.
+MCP servers live in `profiles/core/.config/mcp/mcp.json` (all machines) and
+`profiles/desktop/.config/mcp/mcp.json` (`home` and `work`). Pi and OpenCode
+read the rendered `.machine-generated/<machine>/mcp.json` file; `mcp_servers.py`
+merges the same machine-scoped entries into `~/.claude.json`,
+`~/.codex/config.toml`, and `~/.gemini/config/mcp_config.json`, which those
+harnesses own and rewrite.
 
 ## Resolve local conflicts
 

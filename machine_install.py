@@ -5,13 +5,13 @@ import os
 import sys
 from pathlib import Path
 
+import antigravity_settings
 import fx_settings
 import machine_conflicts
 import machine_history
 import mcp_servers
 from machine_bundle import Build, render
 from machine_plan import (
-    DESKTOP,
     MACHINES,
     PROPOSED,
     Conflict,
@@ -117,6 +117,7 @@ def install(
                 root / effect.source, home / effect.target
             )
     fx_settings.pending(root, home)
+    antigravity_settings.pending(root, home, machine)
 
     bundles = (
         render(root, machine)
@@ -161,9 +162,10 @@ def install(
                 _apply_removals(home, (effect,))
                 _apply_links(root, home, (effect,))
                 applied.append(effect)
-        entries = mcp_servers.servers(root) if machine in DESKTOP else {}
+        entries = mcp_servers.servers(root, machine)
         applied.extend(mcp_servers.apply(home, entries))
         applied.extend(fx_settings.apply(root, home))
+        applied.extend(antigravity_settings.apply(root, home, machine))
     finally:
         machine_history.record(home, machine, tuple(applied), bundles)
     return tuple(applied)

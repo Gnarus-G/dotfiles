@@ -61,8 +61,9 @@ commands or rely on an accidental inherited default. For example:
 codex exec --profile review "Review this diff"
 ```
 
-For MCP entries, edit `.config/mcp/mcp.json`; the installer adapts and
-merges them into harness-owned config. Do not replace those whole files.
+For MCP entries, edit `profiles/core/.config/mcp/mcp.json` (all machines) or
+`profiles/desktop/.config/mcp/mcp.json` (`home`/`work`); the installer adapts
+and merges them into harness-owned config. Do not replace those whole files.
 Do not edit an external skill as though dotfiles owned its installation.
 
 ## 3. Revise and verify

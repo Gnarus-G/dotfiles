@@ -20,7 +20,8 @@ applied effect and journal its inverse to
 | Source                                       | Target                                           | Description                         |
 | -------------------------------------------- | ------------------------------------------------ | ----------------------------------- |
 | `.config/nvim/`                              | `~/.config/nvim`                                 | Neovim config                       |
-| `.config/mcp/mcp.json`                       | `~/.config/mcp/mcp.json`, `~/.pi/agent/mcp.json` | MCP server list for Pi and OpenCode |
+| `.machine-generated/<machine>/mcp.json`      | `~/.config/mcp/mcp.json`, `~/.pi/agent/mcp.json` | Machine-scoped MCP server list for Pi and OpenCode |
+| `.machine-generated/<machine>/antigravity.md`| `~/.gemini/GEMINI.md`                            | Antigravity global instructions     |
 | `.machine-generated/<machine>/opencode.json` | `~/.config/opencode/opencode.json`               | OpenCode settings                   |
 | `.config/awesome/`                           | `~/.config/awesome`                              | Awesome WM theme                    |
 | `.config/hypr/`                              | `~/.config/hypr`                                 | Hyprland config                     |
@@ -48,6 +49,11 @@ an explicit model on a delegation takes precedence over these defaults.
 fx rejects symlinked settings, so `./dev` merges `.fx/settings.json` into
 `~/.fx/settings.json` on every machine, preserving unrelated local settings;
 Ollama Cloud authentication uses `OLLAMA_API_KEY`.
+Antigravity CLI atomically rewrites `~/.gemini/antigravity-cli/settings.json`
+with local state (`gcp`, `model`, `trustedWorkspaces`), so `./dev` merges
+`profiles/core/.gemini/antigravity-cli/settings.json` (plus desktop/machine
+overlays) into that regular file on every machine
+([settings test](<code:tests/machine_plan_test.py#def test_antigravity_settings_are_repository_managed_on_every_machine(machine, tmp_path):>)).
 The shared fx `commit` profile lives in `.fx/agents/commit/` and is linked to
 `~/.fx/agents/commit` on every machine; saved profiles require an fx version
 that supports agent profiles (the installed 0.0.16 does not).
@@ -61,21 +67,27 @@ Skills are specialized instructions loaded by AI assistants for specific tasks.
 
 ### Skill Source Sets
 
-| Source                 | Consumers                    |
-| ---------------------- | ---------------------------- |
-| `.agents/skills/`      | Claude, Codex, and OpenCode  |
-| `.claude.only/skills/` | Claude only                  |
-| `.codex.only/skills/`  | Codex-compatible agents only |
+| Source                 | Consumers                                  |
+| ---------------------- | ------------------------------------------ |
+| `.agents/skills/`      | Antigravity, Claude, Codex, and OpenCode   |
+| `.claude.only/skills/` | Claude only                                |
+| `.codex.only/skills/`  | Codex-compatible agents only               |
 
 OpenCode disables automatic `.claude`/`.agents` discovery and receives a
-reconciled projection of shared skills under `~/.config/opencode/skills`.
+reconciled projection of shared skills under `~/.config/opencode/skills`;
+Antigravity receives the same machine-scoped projection under
+`~/.gemini/config/skills`.
 
 ### MCP Servers
 
-`.config/mcp/mcp.json` is the single list of MCP servers. Pi and OpenCode read
-the linked file; Claude Code and Codex own their config files, so the same
-entries are merged into `~/.claude.json` and `~/.codex/config.toml` on every
-install. Add a server once, in `.config/mcp/mcp.json`.
+Core MCP servers live in `profiles/core/.config/mcp/mcp.json` (all machines)
+and desktop-only servers live in `profiles/desktop/.config/mcp/mcp.json`
+(`home` and `work`). Pi and OpenCode read the rendered
+`.machine-generated/<machine>/mcp.json` file; Claude Code, Codex, and
+Antigravity own their config files, so the same machine-scoped entries are
+merged into `~/.claude.json`, `~/.codex/config.toml`, and
+`~/.gemini/config/mcp_config.json` on every install. Add a server once, in the
+core or desktop layer.
 
 ### Adding Shared Skills
 
@@ -98,7 +110,7 @@ install. Add a server once, in `.config/mcp/mcp.json`.
 | File                               | Purpose                                               |
 | ---------------------------------- | ----------------------------------------------------- |
 | `AGENTS.md`                        | Project instructions for AI assistants                |
-| `profiles/core/instructions.md`    | Base instructions for Claude, Codex, OpenCode, and Pi |
+| `profiles/core/instructions.md`    | Base instructions for Antigravity, Claude, Codex, OpenCode, and Pi |
 | `profiles/desktop/instructions.md` | Home and work additions to the base instructions      |
 | `profiles/desktop/codex.md`        | Codex-only home and work instructions                 |
 | `dev`                              | Symlink and skill composition script                  |

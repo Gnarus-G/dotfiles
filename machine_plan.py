@@ -218,8 +218,6 @@ PROPOSED = (
         ".pi/agent/prompts/fact-check.md",
         CORE,
     ),
-    Spec(".config/mcp/mcp.json", ".config/mcp/mcp.json", DESKTOP),
-    Spec(".config/mcp/mcp.json", ".pi/agent/mcp.json", DESKTOP),
     Spec(".zshrc", ".zshrc", CORE),
     Spec(".local/bin/git-ac", ".local/bin/git-ac", CORE),
     Spec(
@@ -289,14 +287,17 @@ PROPOSED = (
     Spec(".agents/skills/full-send", ".agents/skills/full-send", NOT_WORK),
     Spec(".agents/skills/full-send", ".claude/skills/full-send", NOT_WORK),
     Spec(".agents/skills/full-send", ".config/opencode/skills/full-send", NOT_WORK),
+    Spec(".agents/skills/full-send", ".gemini/config/skills/full-send", NOT_WORK),
     Spec(".agents/skills/tts", ".agents/skills/tts", DESKTOP),
     Spec(".agents/skills/tts", ".claude/skills/tts", DESKTOP),
     Spec(".agents/skills/tts", ".config/opencode/skills/tts", DESKTOP),
+    Spec(".agents/skills/tts", ".gemini/config/skills/tts", DESKTOP),
     Spec(".agents/skills/computer-use", ".agents/skills/computer-use", DESKTOP),
     Spec(".agents/skills/computer-use", ".claude/skills/computer-use", DESKTOP),
     Spec(
         ".agents/skills/computer-use", ".config/opencode/skills/computer-use", DESKTOP
     ),
+    Spec(".agents/skills/computer-use", ".gemini/config/skills/computer-use", DESKTOP),
     Spec(".config/himither", ".config/himither", DESKTOP),
     Spec(
         ".agents/skills/tmux-processes",
@@ -306,6 +307,11 @@ PROPOSED = (
     Spec(
         ".agents/skills/tmux-processes",
         ".claude/skills/tmux-processes",
+        DESKTOP,
+    ),
+    Spec(
+        ".agents/skills/tmux-processes",
+        ".gemini/config/skills/tmux-processes",
         DESKTOP,
     ),
     Spec(
@@ -378,7 +384,12 @@ CLAUDE_SKILLS = (
 PROPOSED += tuple(
     Spec(f".agents/skills/{name}", f"{directory}/{name}", frozenset())
     for name in ("syllogism", "ship", "prompt-correction")
-    for directory in (".agents/skills", ".claude/skills", ".config/opencode/skills")
+    for directory in (
+        ".agents/skills",
+        ".claude/skills",
+        ".config/opencode/skills",
+        ".gemini/config/skills",
+    )
 )
 PROPOSED += (
     tuple(
@@ -392,6 +403,10 @@ PROPOSED += (
     )
     + tuple(
         Spec(f".agents/skills/{name}", f".config/opencode/skills/{name}", CORE)
+        for name in SHARED_SKILLS
+    )
+    + tuple(
+        Spec(f".agents/skills/{name}", f".gemini/config/skills/{name}", CORE)
         for name in SHARED_SKILLS
     )
     + tuple(
@@ -410,10 +425,13 @@ PROPOSED += tuple(
     Spec(bundle_source(machine, name), target, frozenset({machine}))
     for machine in ("remote", "home", "work")
     for name, target in (
+        ("antigravity.md", ".gemini/GEMINI.md"),
         ("claude.md", ".claude/CLAUDE.md"),
         ("codex.md", ".codex/AGENTS.md"),
         ("pi.md", ".pi/agent/APPEND_SYSTEM.md"),
         ("claude-settings.json", ".claude/settings.json"),
+        ("mcp.json", ".config/mcp/mcp.json"),
+        ("mcp.json", ".pi/agent/mcp.json"),
         ("opencode.json", ".config/opencode/opencode.json"),
     )
 )
