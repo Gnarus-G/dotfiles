@@ -306,7 +306,7 @@ test_zsh_wrapper_auto_cd() {
 
   mkdir -p "$tmpdir/bin" "$tmpdir/target"
 
-  ROOT_DIR="$ROOT_DIR" python - <<'PY' >"$tmpdir/git-wrapper.zsh"
+  ROOT_DIR="$ROOT_DIR" python3 - <<'PY' >"$tmpdir/git-wrapper.zsh"
 from pathlib import Path
 import os
 import re
