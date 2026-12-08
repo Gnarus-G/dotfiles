@@ -5,12 +5,13 @@ usage() {
   cat <<'EOF'
 Usage:
   git wt [-b <branch>]
-  git wt rm [-f]
+  git wt rm [-f] [<path>...]
 
 Commands:
   -b <branch>   Create a new branch from a selected base branch
   rm            Remove selected worktrees
-  rm -f         Force remove selected worktrees (--force also accepted)
+  rm <path>...  Remove the named worktrees without fzf
+  rm -f         Force remove (--force also accepted)
 EOF
 }
 
@@ -194,21 +195,25 @@ list_removable_worktrees() {
 }
 
 remove_worktree() {
-  local force_remove="${1:-false}"
-
-  require_command fzf
+  local force_remove="$1"
+  shift
 
   local root
   root=$(repo_root)
 
   local selections
-  selections=$(list_removable_worktrees "$root" | fzf \
-    --multi \
-    --delimiter=$'\t' \
-    --with-nth=1,2 \
-    --prompt='remove worktree> ' \
-    --preview 'path=$(printf "%s" {} | cut -f1); git -C "$path" status --short --branch') ||
-    die 'worktree selection cancelled'
+  if [[ $# -gt 0 ]]; then
+    selections=$(printf '%s\n' "$@")
+  else
+    require_command fzf
+    selections=$(list_removable_worktrees "$root" | fzf \
+      --multi \
+      --delimiter=$'\t' \
+      --with-nth=1,2 \
+      --prompt='remove worktree> ' \
+      --preview 'path=$(printf "%s" {} | cut -f1); git -C "$path" status --short --branch') ||
+      die 'worktree selection cancelled'
+  fi
 
   [[ -n "$selections" ]] || die 'no worktree selected'
 
@@ -237,19 +242,14 @@ main() {
     create_worktree "$2"
     ;;
   rm)
-    case "${2:-}" in
-    '')
-      [[ $# -eq 1 ]] || die 'rm does not take extra arguments'
-      remove_worktree
-      ;;
-    -f|--force)
-      [[ $# -eq 2 ]] || die 'rm -f does not take extra arguments'
-      remove_worktree true
-      ;;
-    *)
-      die "unknown rm argument: $2"
-      ;;
-    esac
+    shift
+    local force_remove=false
+    if [[ "${1:-}" == -f || "${1:-}" == --force ]]; then
+      force_remove=true
+      shift
+    fi
+    [[ "${1:-}" != -* ]] || die "unknown rm argument: $1"
+    remove_worktree "$force_remove" "$@"
     ;;
   -h|--help|help)
     usage

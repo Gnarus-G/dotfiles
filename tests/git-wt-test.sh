@@ -246,6 +246,36 @@ test_force_remove_dirty_worktree_long_flag() {
   assert_dir_missing "$tmpdir/dirty-tree" 'force remove with --force should delete dirty worktree'
 }
 
+test_remove_named_worktrees_without_fzf() {
+  local tmpdir
+  tmpdir=$(mktemp -d)
+  trap 'rm -rf "$tmpdir"' RETURN
+
+  local fake_bin="$tmpdir/bin"
+  mkdir -p "$fake_bin"
+  printf '#!/usr/bin/env bash\nexit 2\n' >"$fake_bin/fzf"
+  chmod +x "$fake_bin/fzf"
+
+  local repo_dir
+  repo_dir=$(setup_repo "$tmpdir")
+  git -C "$repo_dir" worktree add "$tmpdir/named-one" feature/base >/dev/null
+  git -C "$repo_dir" worktree add --detach "$tmpdir/named-two" main >/dev/null
+  git -C "$repo_dir" worktree add --detach "$tmpdir/dirty-tree" main >/dev/null
+  printf 'dirty\n' >>"$tmpdir/dirty-tree/file.txt"
+
+  (cd "$repo_dir" && PATH="$fake_bin:$PATH" "$SCRIPT" rm "$tmpdir/named-one" "$tmpdir/named-two" </dev/null >/dev/null 2>&1) ||
+    fail 'rm with paths should succeed without fzf'
+  assert_dir_missing "$tmpdir/named-one" 'first named worktree should be removed'
+  assert_dir_missing "$tmpdir/named-two" 'second named worktree should be removed'
+
+  if (cd "$repo_dir" && PATH="$fake_bin:$PATH" "$SCRIPT" rm "$tmpdir/dirty-tree" </dev/null >/dev/null 2>&1); then
+    fail 'rm with a dirty path should fail without -f'
+  fi
+  (cd "$repo_dir" && PATH="$fake_bin:$PATH" "$SCRIPT" rm -f "$tmpdir/dirty-tree" </dev/null >/dev/null 2>&1) ||
+    fail 'rm -f with a dirty path should succeed'
+  assert_dir_missing "$tmpdir/dirty-tree" 'rm -f should remove the dirty named worktree'
+}
+
 test_zsh_wrapper_auto_cd() {
   local tmpdir
   tmpdir=$(mktemp -d)
@@ -289,6 +319,7 @@ test_remove_selected_worktree
 test_remove_multiple_worktrees
 test_force_remove_dirty_worktree
 test_force_remove_dirty_worktree_long_flag
+test_remove_named_worktrees_without_fzf
 test_zsh_wrapper_auto_cd
 
 printf 'ok\n'
