@@ -194,6 +194,17 @@ list_removable_worktrees() {
   print_worktree_record
 }
 
+is_registered_worktree() {
+  local root="$1"
+  local target
+  target=$(realpath -m "$2")
+
+  git -C "$root" worktree list --porcelain |
+    sed -n 's/^worktree //p' |
+    while IFS= read -r path; do realpath -m "$path"; done |
+    grep -Fx -- "$target" >/dev/null
+}
+
 remove_worktree() {
   local force_remove="$1"
   shift
@@ -223,10 +234,25 @@ remove_worktree() {
     local worktree_path=${selection%%$'\t'*}
     [[ -n "$worktree_path" ]] || die 'no worktree selected'
 
-    if [[ "$force_remove" == true ]]; then
-      git -C "$root" worktree remove --force "$worktree_path"
-    else
-      git -C "$root" worktree remove "$worktree_path"
+    local -a remove_args=(worktree remove)
+    [[ "$force_remove" == true ]] && remove_args+=(--force)
+
+    local was_registered=false
+    is_registered_worktree "$root" "$worktree_path" && was_registered=true
+
+    if ! git -C "$root" "${remove_args[@]}" "$worktree_path"; then
+      # git unregisters the worktree even when it cannot delete every file.
+      if [[ "$was_registered" == true && -e "$worktree_path" ]] &&
+        ! is_registered_worktree "$root" "$worktree_path"; then
+        [[ "$force_remove" == true ]] ||
+          die "unregistered $worktree_path but files were left behind; rerun with -f before removing it by hand"
+        chmod -R u+w "$worktree_path" 2>/dev/null || true
+        rm -rf "$worktree_path" 2>/dev/null || true
+        [[ ! -e "$worktree_path" ]] ||
+          die "unregistered $worktree_path but could not delete the files left behind"
+      else
+        exit 1
+      fi
     fi
     printf 'Removed worktree: %s\n' "$worktree_path"
   done <<<"$selections"

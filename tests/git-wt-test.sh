@@ -276,6 +276,29 @@ test_remove_named_worktrees_without_fzf() {
   assert_dir_missing "$tmpdir/dirty-tree" 'rm -f should remove the dirty named worktree'
 }
 
+test_force_remove_cleans_leftover_read_only_files() {
+  local tmpdir
+  tmpdir=$(mktemp -d)
+  trap 'chmod -R u+w "$tmpdir"; rm -rf "$tmpdir"' RETURN
+
+  local repo_dir
+  repo_dir=$(setup_repo "$tmpdir")
+  git -C "$repo_dir" worktree add --detach "$tmpdir/read-only" main >/dev/null
+  mkdir -p "$tmpdir/read-only/cache/sub"
+  touch "$tmpdir/read-only/cache/sub/file"
+  chmod -w "$tmpdir/read-only/cache/sub"
+
+  (cd "$repo_dir" && "$SCRIPT" rm -f "$tmpdir/read-only" </dev/null >/dev/null 2>&1) ||
+    fail 'rm -f should succeed when git leaves read-only files behind'
+  assert_dir_missing "$tmpdir/read-only" 'rm -f should delete files git could not delete'
+
+  mkdir -p "$tmpdir/not-a-worktree"
+  if (cd "$repo_dir" && "$SCRIPT" rm -f "$tmpdir/not-a-worktree" </dev/null >/dev/null 2>&1); then
+    fail 'rm -f should fail for a path that is not a worktree'
+  fi
+  assert_file_exists "$tmpdir/not-a-worktree" 'rm -f should not delete a directory that was never a worktree'
+}
+
 test_zsh_wrapper_auto_cd() {
   local tmpdir
   tmpdir=$(mktemp -d)
@@ -320,6 +343,7 @@ test_remove_multiple_worktrees
 test_force_remove_dirty_worktree
 test_force_remove_dirty_worktree_long_flag
 test_remove_named_worktrees_without_fzf
+test_force_remove_cleans_leftover_read_only_files
 test_zsh_wrapper_auto_cd
 
 printf 'ok\n'
