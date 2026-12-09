@@ -29,15 +29,6 @@ def merge(base: dict, overlay: dict) -> dict:
     return result
 
 
-def without_section(prompt: str, heading: str) -> str:
-    """Drop one `## ` section, through the next `## ` heading or the end."""
-    start = prompt.find(f"\n{heading}\n")
-    if start == -1:
-        return prompt
-    end = prompt.find("\n## ", start + 1)
-    return prompt[:start] + (prompt[end:] if end != -1 else "\n")
-
-
 def render(root: Path, machine: str) -> dict[str, bytes]:
     if machine not in MACHINES:
         raise ValueError(f"unknown machine: {machine}")
@@ -50,6 +41,10 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
     machine_prompt = root / f"profiles/{machine}/instructions.md"
     local = machine_prompt.read_text().strip() if machine_prompt.exists() else ""
     shared = "\n\n".join(part for part in (core, desktop, local) if part) + "\n"
+    # Every harness but Antigravity answers in the evidence-first format.
+    evidence_path = root / "profiles/core/evidence-first.md"
+    evidence = evidence_path.read_text().strip() if evidence_path.exists() else ""
+    answering = "\n\n".join(part for part in (shared.rstrip(), evidence) if part) + "\n"
     codex = (
         (root / "profiles/desktop/codex.md").read_text().strip()
         if machine != "remote"
@@ -88,15 +83,12 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
     if machine_claude.exists():
         claude_settings = merge(claude_settings, json.loads(machine_claude.read_text()))
     return {
-        # Antigravity answers unfettered, without the evidence-first format.
-        bundle_source(machine, "antigravity.md"): without_section(
-            shared, "## Evidence-first responses"
-        ).encode(),
-        bundle_source(machine, "claude.md"): shared.encode(),
+        bundle_source(machine, "antigravity.md"): shared.encode(),
+        bundle_source(machine, "claude.md"): answering.encode(),
         bundle_source(machine, "codex.md"): (
-            shared.rstrip() + ("\n\n" + codex if codex else "") + "\n"
+            answering.rstrip() + ("\n\n" + codex if codex else "") + "\n"
         ).encode(),
-        bundle_source(machine, "pi.md"): shared.encode(),
+        bundle_source(machine, "pi.md"): answering.encode(),
         bundle_source(machine, "claude-settings.json"): (
             json.dumps(claude_settings, indent=2, ensure_ascii=False) + "\n"
         ).encode(),

@@ -111,6 +111,7 @@ core or desktop layer.
 | ---------------------------------- | ----------------------------------------------------- |
 | `AGENTS.md`                        | Project instructions for AI assistants                |
 | `profiles/core/instructions.md`    | Base instructions for Antigravity, Claude, Codex, OpenCode, and Pi |
+| `profiles/core/evidence-first.md`  | Evidence-first response format for every harness but Antigravity |
 | `profiles/desktop/instructions.md` | Home and work additions to the base instructions      |
 | `profiles/desktop/codex.md`        | Codex-only home and work instructions                 |
 | `dev`                              | Symlink and skill composition script                  |

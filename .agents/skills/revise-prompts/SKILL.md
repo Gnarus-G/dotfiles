@@ -29,6 +29,7 @@ are in `~/d/dotfiles`.
 | Surface | Source to edit |
 | --- | --- |
 | Global prompt, every machine and harness | `profiles/core/instructions.md` |
+| Evidence-first format, every harness but Antigravity | `profiles/core/evidence-first.md` |
 | Home + work only | `profiles/desktop/instructions.md` |
 | Codex only, home + work | `profiles/desktop/codex.md` |
 | One machine | `profiles/<machine>/instructions.md` or `codex.md` |
