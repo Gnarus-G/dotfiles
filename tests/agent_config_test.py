@@ -68,10 +68,14 @@ def test_git_wt_is_the_worktree_standard_for_every_harness():
         assert "~/.pi/agent/APPEND_SYSTEM.md" in opencode["instructions"]
 
 
-def test_evidence_first_reaches_every_machine_and_harness():
+def test_evidence_first_reaches_every_machine_and_harness_but_antigravity():
     for machine in ("remote", "home", "work"):
         bundle = render(ROOT, machine)
-        for name in ("antigravity.md", "claude.md", "codex.md", "pi.md"):
+        antigravity = bundle[bundle_source(machine, "antigravity.md")].decode()
+        assert "Evidence-first" not in antigravity
+        assert "**Facts:** F1..." not in antigravity
+        assert "## Worktrees" in antigravity
+        for name in ("claude.md", "codex.md", "pi.md"):
             prompt = bundle[bundle_source(machine, name)].decode()
             assert "## Evidence-first responses" in prompt
             assert "**Facts:** F1..." in prompt

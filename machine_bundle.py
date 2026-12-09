@@ -29,6 +29,15 @@ def merge(base: dict, overlay: dict) -> dict:
     return result
 
 
+def without_section(prompt: str, heading: str) -> str:
+    """Drop one `## ` section, through the next `## ` heading or the end."""
+    start = prompt.find(f"\n{heading}\n")
+    if start == -1:
+        return prompt
+    end = prompt.find("\n## ", start + 1)
+    return prompt[:start] + (prompt[end:] if end != -1 else "\n")
+
+
 def render(root: Path, machine: str) -> dict[str, bytes]:
     if machine not in MACHINES:
         raise ValueError(f"unknown machine: {machine}")
@@ -79,7 +88,10 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
     if machine_claude.exists():
         claude_settings = merge(claude_settings, json.loads(machine_claude.read_text()))
     return {
-        bundle_source(machine, "antigravity.md"): shared.encode(),
+        # Antigravity answers unfettered, without the evidence-first format.
+        bundle_source(machine, "antigravity.md"): without_section(
+            shared, "## Evidence-first responses"
+        ).encode(),
         bundle_source(machine, "claude.md"): shared.encode(),
         bundle_source(machine, "codex.md"): (
             shared.rstrip() + ("\n\n" + codex if codex else "") + "\n"
