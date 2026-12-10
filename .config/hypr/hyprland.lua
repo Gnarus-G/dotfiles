@@ -33,6 +33,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
   hl.exec_cmd("nm-applet --indicator")
   hl.exec_cmd('sh "$HOME/.config/hypr/random-wallpaper.sh"')
+  -- vype can start before WAYLAND_DISPLAY exists, fall back to X11 and fail; restart fixes both.
+  hl.exec_cmd("systemctl --user restart vype.service")
 end)
 
 hl.config({
