@@ -1,0 +1,3 @@
+[keybindings]
+# F9 is taken by vype push-to-talk in Hyprland.
+toggle_toolbar = ["F10"]

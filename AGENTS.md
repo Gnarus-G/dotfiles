@@ -27,6 +27,7 @@ applied effect and journal its inverse to
 | `.config/hypr/`                              | `~/.config/hypr`                                 | Hyprland config                     |
 | `.config/waybar/`                            | `~/.config/waybar`                               | Waybar config                       |
 | `.config/dunst/`                             | `~/.config/dunst`                                | Notifications                       |
+| `.config/wayscriber/config.toml`             | `~/.config/wayscriber/config.toml`               | Wayscriber keybindings              |
 | `.config/ghostty/config`                     | `~/.config/ghostty/config`                       | Ghostty terminal                    |
 | `.zshrc`                                     | `~/.zshrc`                                       | Shell configuration                 |
 

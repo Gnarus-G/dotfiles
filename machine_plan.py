@@ -339,6 +339,7 @@ PROPOSED = (
     Spec(".config/waybar", ".config/waybar", DESKTOP),
     Spec(".config/awesome", ".config/awesome", DESKTOP),
     Spec(".config/dunst", ".config/dunst", DESKTOP),
+    Spec(".config/wayscriber/config.toml", ".config/wayscriber/config.toml", DESKTOP),
     Spec(".config/gtk-3.0", ".config/gtk-3.0", DESKTOP),
     Spec(".config/gtk-4.0/settings.ini", ".config/gtk-4.0/settings.ini", DESKTOP),
     Spec(".config/fontconfig/fonts.conf", ".config/fontconfig/fonts.conf", DESKTOP),
