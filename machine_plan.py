@@ -232,6 +232,11 @@ PROPOSED = (
         ".config/systemd/user/ollama.service",
         DESKTOP,
     ),
+    Spec(
+        ".config/systemd/user/hyprland-session.target",
+        ".config/systemd/user/hyprland-session.target",
+        DESKTOP,
+    ),
     Spec(".config/herdr/config.toml", ".config/herdr/config.toml", DESKTOP),
     Spec(".tmux.conf.local", ".tmux.conf.local", DESKTOP),
     Spec(".local/bin/clip", ".local/bin/clip", DESKTOP),

@@ -33,9 +33,15 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("waybar")
   hl.exec_cmd("nm-applet --indicator")
   hl.exec_cmd('sh "$HOME/.config/hypr/random-wallpaper.sh"')
-  -- vype can start before WAYLAND_DISPLAY exists, fall back to X11 and burn its start limit;
-  -- reset-failed clears that limit so the restart is not refused.
-  hl.exec_cmd("systemctl --user reset-failed vype.service; systemctl --user restart vype.service")
+  -- Hyprland does not activate graphical-session.target itself, so units that are
+  -- WantedBy it (vype, wayscriber, atw) start here, after the session env is exported.
+  hl.exec_cmd(
+    "systemctl --user import-environment WAYLAND_DISPLAY DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP"
+      .. " && systemctl --user start hyprland-session.target")
+end)
+
+hl.on("hyprland.shutdown", function()
+  hl.exec_cmd("systemctl --user stop hyprland-session.target")
 end)
 
 hl.config({
@@ -72,11 +78,6 @@ utils.per_rig_profile("work", function()
     command = "google-chrome --profile-directory=Default --app-id=gihbcihffcakeinimjdnfmimileelame",
     class = "chrome-gihbcihffcakeinimjdnfmimileelame-Default",
   })
-
-  -- graphical-session.target stays inactive under Hyprland, so its WantedBy never fires.
-  hl.on("hyprland.start", function()
-    hl.exec_cmd("systemctl --user start athousandwords.service")
-  end)
 end)
 
 utils.per_rig_profile("home", function()
