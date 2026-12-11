@@ -17,7 +17,7 @@ font-style-bold = Bold
 font-style-italic = Italic
 # font-thicken = true   # macOS only; harmless if this config is shared
 
-font-size = 12
+font-size = 14
 
 # Kill programming ligatures so on-screen width matches typed characters
 # (more predictable for tracking).
@@ -26,8 +26,8 @@ font-feature = -liga
 font-feature = -dlig
 
 # Layout / spacing
-# A little breathing room without making the terminal feel zoomed in.
-adjust-cell-height = 5%
+# Generous line spacing so rows are easy to scan.
+adjust-cell-height = 20%
 window-padding-x = 20
 window-padding-y = 12
 
@@ -49,3 +49,6 @@ window-decoration = false
 # AppProtection hook; keep that preload out of shells Ghostty launches.
 # An empty value doesn't unset inherited vars, so use ":" (an empty list).
 env = LD_PRELOAD=:
+
+# Colours: match the Tokyo Night theme used in Claude Code and nvim.
+theme = TokyoNight Night
