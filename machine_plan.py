@@ -337,7 +337,6 @@ PROPOSED = (
         ".config/ghostty/config",
         DESKTOP,
     ),
-    Spec(".wezterm.lua", ".wezterm.lua", DESKTOP),
     Spec(".config/maccel", ".config/maccel", DESKTOP),
     Spec(".local/bin/maccel-profile", ".local/bin/maccel-profile", DESKTOP),
     Spec(".local/bin/tmux-center-toggle", ".local/bin/tmux-center-toggle", DESKTOP),
