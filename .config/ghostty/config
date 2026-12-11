@@ -27,7 +27,7 @@ font-feature = -dlig
 
 # Layout / spacing
 # Generous line spacing so rows are easy to scan.
-adjust-cell-height = 20%
+adjust-cell-height = 50%
 window-padding-x = 20
 window-padding-y = 12
 
