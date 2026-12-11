@@ -4,11 +4,12 @@ set -euo pipefail
 usage() {
   cat <<'EOF'
 Usage:
-  git wt [-b <branch>]
+  git wt [-b <branch>] [<base>]
   git wt rm [-f] [<path>...]
 
 Commands:
-  -b <branch>   Create a new branch from a selected base branch
+  -b <branch>   Create a new branch from a selected or given base ref
+  <base>        Use the given base ref without fzf
   rm            Remove selected worktrees
   rm <path>...  Remove the named worktrees without fzf
   rm -f         Force remove (--force also accepted)
@@ -107,16 +108,37 @@ install_hooks_path() {
   printf 'Hooks path: .githooks\n'
 }
 
+resolve_base_arg() {
+  local root="$1"
+  local ref="$2"
+
+  git -C "$root" rev-parse --verify --quiet "${ref}^{commit}" >/dev/null ||
+    die "unknown base ref: $ref"
+
+  local display="$ref"
+  case "$ref" in
+  origin/*)
+    display=${ref#origin/}
+    ;;
+  esac
+
+  printf '%s\t%s\n' "$display" "$ref"
+}
+
 create_worktree() {
   local new_branch="${1:-}"
-
-  require_command fzf
+  local explicit_base="${2:-}"
 
   local root
   root=$(repo_root)
 
   local selection
-  selection=$(pick_base_branch "$root") || die 'base branch selection cancelled'
+  if [[ -n "$explicit_base" ]]; then
+    selection=$(resolve_base_arg "$root" "$explicit_base")
+  else
+    require_command fzf
+    selection=$(pick_base_branch "$root") || die 'base branch selection cancelled'
+  fi
 
   local base_display=${selection%%$'\t'*}
   local base_ref=${selection#*$'\t'}
@@ -139,7 +161,8 @@ create_worktree() {
     return
   fi
 
-  if [[ "$base_display" != "$current" ]] && git -C "$root" show-ref --verify --quiet "refs/heads/$base_display"; then
+  if [[ "$base_ref" == "$base_display" && "$base_display" != "$current" ]] &&
+    git -C "$root" show-ref --verify --quiet "refs/heads/$base_display"; then
     git -C "$root" worktree add "$worktree_path" "$base_display"
     install_hooks_path "$root" "$worktree_path"
     printf 'Created worktree: %s\n' "$worktree_path"
@@ -264,8 +287,10 @@ main() {
     create_worktree
     ;;
   -b)
-    [[ $# -eq 2 ]] || die 'expected a branch name after -b'
-    create_worktree "$2"
+    [[ $# -eq 2 || $# -eq 3 ]] || die 'expected a branch name (and optional base ref) after -b'
+    [[ -n "$2" && "$2" != -* ]] || die "invalid branch name: ${2:-}"
+    [[ "${3:-}" != -* ]] || die "unknown argument: $3"
+    create_worktree "$2" "${3:-}"
     ;;
   rm)
     shift
@@ -280,9 +305,16 @@ main() {
   -h|--help|help)
     usage
     ;;
-  *)
+  -*)
     usage >&2
     die "unknown argument: $1"
+    ;;
+  *)
+    [[ $# -eq 1 ]] || {
+      usage >&2
+      die "unknown argument: $2"
+    }
+    create_worktree '' "$1"
     ;;
   esac
 }

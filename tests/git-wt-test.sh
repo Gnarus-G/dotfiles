@@ -158,6 +158,44 @@ test_create_named_branch() {
   git -C "$repo_dir" show-ref --verify --quiet refs/heads/topic/demo || fail 'new branch should exist in source repo'
 }
 
+test_create_with_explicit_base_without_fzf() {
+  local tmpdir
+  tmpdir=$(mktemp -d)
+  trap 'rm -rf "$tmpdir"' RETURN
+
+  local fake_bin="$tmpdir/bin"
+  mkdir -p "$fake_bin"
+  printf '#!/usr/bin/env bash\nexit 2\n' >"$fake_bin/fzf"
+  chmod +x "$fake_bin/fzf"
+
+  local repo_dir
+  repo_dir=$(setup_repo "$tmpdir")
+
+  local output created_path branch head_ref
+  output=$(cd "$repo_dir" && HOME="$tmpdir/home" PATH="$fake_bin:$PATH" "$SCRIPT" -b topic/non-interactive main </dev/null 2>&1) ||
+    fail 'git wt -b <branch> <base> should succeed without fzf'
+  created_path=$(printf '%s\n' "$output" | grep '^Created worktree:' | sed 's/^Created worktree: //')
+  branch=$(git -C "$created_path" branch --show-current)
+  assert_eq "$branch" "topic/non-interactive" 'explicit base with -b should check out new branch'
+  [[ "$created_path" == "$tmpdir/home/d/agentic/main_sample_"* ]] || fail 'explicit base path should prefix base branch name'
+
+  output=$(cd "$repo_dir" && HOME="$tmpdir/home" PATH="$fake_bin:$PATH" "$SCRIPT" feature/base </dev/null 2>&1) ||
+    fail 'git wt <base> should attach non-current local branch without fzf'
+  created_path=$(printf '%s\n' "$output" | grep '^Created worktree:' | sed 's/^Created worktree: //')
+  branch=$(git -C "$created_path" branch --show-current)
+  assert_eq "$branch" "feature/base" 'git wt <other-branch> should attach that branch'
+
+  output=$(cd "$repo_dir" && HOME="$tmpdir/home" PATH="$fake_bin:$PATH" "$SCRIPT" main </dev/null 2>&1) ||
+    fail 'git wt <current-branch> should detach without fzf'
+  created_path=$(printf '%s\n' "$output" | grep '^Created worktree:' | sed 's/^Created worktree: //')
+  head_ref=$(git -C "$created_path" symbolic-ref -q --short HEAD || true)
+  assert_eq "$head_ref" "" 'git wt <current-branch> should create a detached worktree'
+
+  if (cd "$repo_dir" && HOME="$tmpdir/home" PATH="$fake_bin:$PATH" "$SCRIPT" -b topic/bad does-not-exist </dev/null >/dev/null 2>&1); then
+    fail 'unknown base ref should fail'
+  fi
+}
+
 test_remove_selected_worktree() {
   local tmpdir
   tmpdir=$(mktemp -d)
@@ -338,6 +376,7 @@ EOF
 test_create_detached_worktree
 test_create_attached_worktree_for_other_branch
 test_create_named_branch
+test_create_with_explicit_base_without_fzf
 test_remove_selected_worktree
 test_remove_multiple_worktrees
 test_force_remove_dirty_worktree
