@@ -3,6 +3,7 @@
     "defaultMode": "auto"
   },
   "editorMode": "vim",
+  "theme": "custom:tokyonight",
   "outputStyle": "Evidence First",
   "hooks": {
     "UserPromptSubmit": [
