@@ -120,6 +120,10 @@ hl.bind(mainMod .. " + SHIFT + W",
     [[geometry=$(hyprctl activewindow -j | jq -er 'select(.at and .size) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"') && file="$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S.png)" && mkdir -p "$HOME/Pictures/Screenshots" && grim -g "$geometry" "$file" && wl-copy --type image/png < "$file"]]))
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("/usr/bin/sg video -c 'brightnessctl set 5%-'"), { repeating = true })
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("/usr/bin/sg video -c 'brightnessctl set +5%'"), { repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"))
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"))
 -- Vype push-to-talk: vyped can't see keys on Wayland, so the compositor drives it.
 hl.bind("F9", hl.dsp.exec_cmd("$HOME/.local/bin/vypec start"))
 hl.bind("F9", hl.dsp.exec_cmd("$HOME/.local/bin/vypec stop"),
