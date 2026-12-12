@@ -60,7 +60,7 @@ scratchpad.setup("Whatever", mainMod .. " + T", 0.5, 0.5)
 
 utils.per_rig_profile("work", function()
   scratchpad.setup("Work", mainMod .. " + SHIFT + T", 0.8, 0.8, {
-    command = "ghostty --gtk-single-instance=false --title=Work --title-report=false -e herdr --remote moon-oma-compute1.grid.ransky.io",
+    command = "ghostty --gtk-single-instance=false --title=Work --title-report=false -e herdr",
   })
 
   hl.config({
