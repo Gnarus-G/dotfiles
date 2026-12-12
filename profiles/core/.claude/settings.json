@@ -15,6 +15,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/herdr-tab-title.sh",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "statusLine": {
