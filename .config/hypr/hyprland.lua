@@ -99,6 +99,7 @@ hl.window_rule({
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("rofi -show drun"))
 -- Wayscriber overlay; F9 belongs to vype push-to-talk.
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("wayscriber --daemon-toggle"))
+hl.bind("XF86Display", hl.dsp.exec_cmd("wayscriber --daemon-toggle"))
 hl.bind("ALT + Up", function()
   hl.dispatch(hl.dsp.window.cycle_next({ next = false }))
   hl.dispatch(hl.dsp.window.bring_to_top())
