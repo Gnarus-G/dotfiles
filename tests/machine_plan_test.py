@@ -157,7 +157,7 @@ def test_review_models_are_installed_as_explicit_role_configs(machine, tmp_path)
     install(root, home, machine, specs)
 
     profile = tomllib.loads((home / ".codex/review.config.toml").read_text())
-    assert profile["model"] == "gpt-6.2-sol"
+    assert profile["model"] == "gpt-6.3-astra"
     assert profile["model_reasoning_effort"] == "high"
     reviewer = (home / ".claude/agents/council-reviewer.md").read_text()
     assert "name: council-reviewer\n" in reviewer
