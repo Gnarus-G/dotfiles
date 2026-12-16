@@ -1,6 +1,6 @@
 {
   "models": {
-    "ollama-cloud": "beam"
+    "ollama-cloud": "glm-5.4"
   },
   "provider": "ollama-cloud",
   "providers": {
