@@ -119,13 +119,15 @@ core or desktop layer.
 
 ## Evidence-first responses
 
-All responses, including updates, use only headings **Facts**, **Premises**,
-**Questions**, or **Conclusions**, with short, unbolded F1/P1/Q1/C1 bullets.
+All responses, including updates, read top-down under only two headings,
+**Conclusions** and **Questions**, with short, unbolded C1/Q1 bullets. Under
+each C or Q nest the F1 facts and P1 premises that found it; state each once,
+under the first item it founds, and cite its ID after that.
 Omit empty sections; restart IDs per response. One item may use one labeled line.
 Premises are statements offered to support a conclusion, not just assumptions;
-conditionals are optional, and supporting facts can retain their F IDs.
-Facts cite evidence; premises state origin, evidential status, and uncertainty; conclusions cite
-F/P support and qualify certainty. Memory and prior assertions are not proof.
+conditionals are optional.
+Facts cite evidence; premises state origin, evidential status, and uncertainty; conclusions
+qualify certainty. Memory and prior assertions are not proof.
 Use plain words; omit filler and repetition, not evidence or qualifications.
 Update only for decisions, blockers, or meaningful findings; summarize completion once.
 Nest verbatim artifacts under an item. Check sources, counterexamples, hidden

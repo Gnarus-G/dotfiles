@@ -73,12 +73,13 @@ def test_evidence_first_reaches_every_machine_and_harness_but_antigravity():
         bundle = render(ROOT, machine)
         antigravity = bundle[bundle_source(machine, "antigravity.md")].decode()
         assert "Evidence-first" not in antigravity
-        assert "**Facts:** F1..." not in antigravity
+        assert "**Conclusions:** C1..." not in antigravity
         assert "## Worktrees" in antigravity
         for name in ("claude.md", "codex.md", "pi.md"):
             prompt = bundle[bundle_source(machine, name)].decode()
             assert "## Evidence-first responses" in prompt
-            assert "**Facts:** F1..." in prompt
+            assert "**Questions:** Q1..." in prompt
+            assert "**Facts:**" not in prompt
             assert "**Conclusions:** C1..." in prompt
             assert "reply in one concise sentence" not in prompt
         opencode = json.loads(bundle[bundle_source(machine, "opencode.json")])
