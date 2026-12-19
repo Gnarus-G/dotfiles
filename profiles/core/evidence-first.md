@@ -34,8 +34,9 @@ sits under the conclusion it settles.
 ```
 
 Omit empty headings. Restart IDs per response; keep them stable within it.
-Lead with the useful supported answer as C1. Use plain words; omit filler, repetition,
-and unrequested detail. A single item may use one labeled line instead.
+C1 answers the question in one sentence. Add C items only for a decision the user
+must make or a blocker; everything else waits until asked. Use plain words. A single
+item may use one labeled line instead.
 Give updates only for decisions, blockers, or meaningful findings; report
 completion once, without repeating earlier summaries.
 Never sacrifice evidence or accuracy for brevity. Memory, plausibility, earlier
