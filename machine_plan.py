@@ -263,7 +263,7 @@ PROPOSED = (
     Spec(
         ".config/opencode/plugins/commit-model.ts",
         ".config/opencode/plugins/commit-model.ts",
-        CORE,
+        frozenset(),  # Retired: the commit agent declares its model directly.
     ),
     Spec(
         ".config/opencode/plugins/worktree.ts",

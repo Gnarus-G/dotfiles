@@ -28,6 +28,12 @@ from machine_plan import (
 )
 
 
+@pytest.mark.parametrize("machine", ["remote", "home", "work"])
+def test_retires_redundant_opencode_commit_plugin(machine):
+    target = ".config/opencode/plugins/commit-model.ts"
+    assert Remove(target, target) in plan(machine, PROPOSED, {target: Managed(target)})
+
+
 def test_remote_removes_managed_speech_without_touching_shared_instructions():
     inventory = (
         Spec(
