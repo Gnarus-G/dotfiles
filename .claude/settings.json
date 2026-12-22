@@ -3,16 +3,6 @@
     "defaultMode": "auto"
   },
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/output-style.sh"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "matcher": "^(startup|resume|clear|compact|fork)$",
@@ -29,7 +19,6 @@
   "enabledPlugins": {
     "rust-analyzer-lsp@claude-plugins-official": true
   },
-  "outputStyle": "Evidence First",
   "effortLevel": "medium",
   "skipDangerousModePermissionPrompt": true,
   "editorMode": "vim",

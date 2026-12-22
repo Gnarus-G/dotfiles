@@ -364,8 +364,7 @@ PROPOSED = (
     ),
 )
 
-# Check these against dev's projection in tests so a new shared skill is not
-# silently omitted from the future inventory.
+# Retain the previous skill inventory for cleanup and rollback.
 SHARED_SKILLS = (
     "commit",
     "draft-msg",
@@ -436,6 +435,11 @@ PROPOSED += (
             CORE,
         ),
     )
+)
+# During the trial, remove old managed skill links on every machine.
+PROPOSED = tuple(
+    Spec(item.source, item.target, frozenset()) if "/skills/" in item.target else item
+    for item in PROPOSED
 )
 PROPOSED += tuple(
     Spec(bundle_source(machine, name), target, frozenset({machine}))

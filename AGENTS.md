@@ -58,7 +58,7 @@ overlays) into that regular file on every machine
 The shared fx `commit` profile lives in `.fx/agents/commit/` and is linked to
 `~/.fx/agents/commit` on every machine; saved profiles require an fx version
 that supports agent profiles (the installed 0.0.16 does not).
-The commit skills in every harness run `git-ac` directly: message generation
+The archived commit skills run `git-ac` directly: message generation
 uses the Codex subscription first and falls back to Ollama, without requiring
 another model-backed agent to launch; Pi's `commit` tool uses the same command.
 
@@ -66,18 +66,10 @@ another model-backed agent to launch; Pi's `commit` tool uses the same command.
 
 Skills are specialized instructions loaded by AI assistants for specific tasks.
 
-### Skill Source Sets
-
-| Source                 | Consumers                                  |
-| ---------------------- | ------------------------------------------ |
-| `.agents/skills/`      | Antigravity, Claude, Codex, and OpenCode   |
-| `.claude.only/skills/` | Claude only                                |
-| `.codex.only/skills/`  | Codex-compatible agents only               |
-
-OpenCode disables automatic `.claude`/`.agents` discovery and receives a
-reconciled projection of shared skills under `~/.config/opencode/skills`;
-Antigravity receives the same machine-scoped projection under
-`~/.gemini/config/skills`.
+During the minimal prompt trial, `machine_plan.py` retires managed skill
+links on every machine. Shared sources live in `profiles/disabled-skills/`
+outside project discovery. Claude and Codex sources remain in
+`.claude.only/skills/` and `.codex.only/skills/`.
 
 ### MCP Servers
 
@@ -90,57 +82,12 @@ merged into `~/.claude.json`, `~/.codex/config.toml`, and
 `~/.gemini/config/mcp_config.json` on every install. Add a server once, in the
 core or desktop layer.
 
-### Adding Shared Skills
-
-1. Create directory: `.agents/skills/<skill-name>/`
-2. Add `SKILL.md` with YAML frontmatter:
-
-   ```yaml
-   ---
-   name: my-skill
-   description: Short description shown in skill list
-   ---
-   # Skill instructions here
-   ```
-
-3. Run `./dev --machine home` (or the appropriate machine) to sync
-4. Skill auto-discovered on next session
-
 ## Files
 
 | File                               | Purpose                                               |
 | ---------------------------------- | ----------------------------------------------------- |
 | `AGENTS.md`                        | Project instructions for AI assistants                |
 | `profiles/core/instructions.md`    | Base instructions for Antigravity, Claude, Codex, OpenCode, and Pi |
-| `profiles/core/evidence-first.md`  | Evidence-first response format for every harness but Antigravity |
 | `profiles/desktop/instructions.md` | Home and work additions to the base instructions      |
 | `profiles/desktop/codex.md`        | Codex-only home and work instructions                 |
-| `dev`                              | Symlink and skill composition script                  |
-
-## Evidence-first responses
-
-All responses, including updates, read top-down under only two headings,
-**Conclusions** and **Questions**, with short, unbolded C1/Q1 bullets. Under
-each C or Q nest the F1 facts and P1 premises that found it; state each once,
-under the first item it founds, and cite its ID after that.
-Omit empty sections; restart IDs per response. One item may use one labeled line.
-Premises are statements offered to support a conclusion, not just assumptions;
-conditionals are optional.
-Facts cite evidence; premises state origin, evidential status, and uncertainty; conclusions
-qualify certainty. Memory and prior assertions are not proof.
-Use plain words; omit filler and repetition, not evidence or qualifications.
-Update only for decisions, blockers, or meaningful findings; summarize completion once.
-Nest verbatim artifacts under an item. Check sources, counterexamples, hidden
-assumptions, and inference strength. These rules override other prose formats.
-`/fc [IDs]` or `/fact-check [IDs]` audits the last response using `fact-check`;
-no IDs means all facts and premises. Codex uses `$fc` or `$fact-check`.
-
-## Guidelines
-
-- Make minimal, targeted changes
-- Treat code the current goal does not need as a cost and a smell; apply YAGNI and do not overshoot
-- Always prefer AHA (Avoid Hasty Abstractions) over reflexive DRY: tolerate duplication until a clear, stable abstraction emerges
-- Keep review findings relevant to the goal and realistic scenarios; omit speculative corrections and hypothetical findings
-- Run available linters/typecheckers after edits
-- Research unfamiliar tools before implementing
-- Show the consequence, not the idea: a recommendation ships with its concrete result in the same message — the sample payload before and after a schema change, the topic line for a feed name, the `--help` line for a CLI change, a small table for numbers, a web artifact for anything two-dimensional. Prose that describes a shape without showing it is a wasted round trip.
+| `dev`                              | Machine configuration installer                       |

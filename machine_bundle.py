@@ -41,10 +41,6 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
     machine_prompt = root / f"profiles/{machine}/instructions.md"
     local = machine_prompt.read_text().strip() if machine_prompt.exists() else ""
     shared = "\n\n".join(part for part in (core, desktop, local) if part) + "\n"
-    # Every harness but Antigravity answers in the evidence-first format.
-    evidence_path = root / "profiles/core/evidence-first.md"
-    evidence = evidence_path.read_text().strip() if evidence_path.exists() else ""
-    answering = "\n\n".join(part for part in (shared.rstrip(), evidence) if part) + "\n"
     codex = (
         (root / "profiles/desktop/codex.md").read_text().strip()
         if machine != "remote"
@@ -84,11 +80,11 @@ def render(root: Path, machine: str) -> dict[str, bytes]:
         claude_settings = merge(claude_settings, json.loads(machine_claude.read_text()))
     return {
         bundle_source(machine, "antigravity.md"): shared.encode(),
-        bundle_source(machine, "claude.md"): answering.encode(),
+        bundle_source(machine, "claude.md"): shared.encode(),
         bundle_source(machine, "codex.md"): (
-            answering.rstrip() + ("\n\n" + codex if codex else "") + "\n"
+            shared.rstrip() + ("\n\n" + codex if codex else "") + "\n"
         ).encode(),
-        bundle_source(machine, "pi.md"): answering.encode(),
+        bundle_source(machine, "pi.md"): shared.encode(),
         bundle_source(machine, "claude-settings.json"): (
             json.dumps(claude_settings, indent=2, ensure_ascii=False) + "\n"
         ).encode(),

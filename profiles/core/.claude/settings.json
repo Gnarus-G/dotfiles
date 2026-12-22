@@ -3,19 +3,9 @@
     "defaultMode": "auto"
   },
   "editorMode": "vim",
+  "syncClaudeAiSkills": false,
   "theme": "dark-ansi",
-  "outputStyle": "Evidence First",
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/output-style.sh"
-          }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [

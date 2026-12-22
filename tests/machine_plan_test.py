@@ -107,18 +107,15 @@ def test_proposed_machine_policy_exposes_only_available_capabilities():
     assert ".gemini/config/skills/tts" not in remote
     assert ".config/opencode/tools/screenshot.ts" not in remote
     assert ".config/opencode/opencode.json" in remote
-    assert {
-        ".agents/skills/tts",
-        ".gemini/config/skills/tts",
-        ".config/opencode/tools/screenshot.ts",
-    } <= home & work
+    assert ".config/opencode/tools/screenshot.ts" in home & work
+    assert not any("/skills/" in target for target in remote | home | work)
     assert ".claude/rules/jbcontext.md" not in remote | home | work
     assert ".local/bin/ghostty" in work
     assert ".local/bin/ghostty" not in remote | home
 
 
 @pytest.mark.parametrize("machine", ["remote", "home", "work"])
-def test_revise_prompts_replaces_retired_links(machine, tmp_path):
+def test_trial_removes_managed_skills(machine, tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
     directories = (
@@ -131,6 +128,7 @@ def test_revise_prompts_replaces_retired_links(machine, tmp_path):
         target = home / directory / "prompt-correction"
         target.parent.mkdir(parents=True)
         target.symlink_to(root / ".agents/skills/prompt-correction")
+        (target.parent / "revise-prompts").symlink_to(root / ".agents/skills/revise-prompts")
     targets = {
         f"{directory}/{name}"
         for directory in directories
@@ -146,9 +144,7 @@ def test_revise_prompts_replaces_retired_links(machine, tmp_path):
             in effects
         )
         assert not (home / directory / "prompt-correction").is_symlink()
-        skill = home / directory / "revise-prompts"
-        assert skill.resolve() == root / ".agents/skills/revise-prompts"
-        assert "name: revise-prompts\n" in (skill / "SKILL.md").read_text()
+        assert not (home / directory / "revise-prompts").is_symlink()
     assert install(root, home, machine, specs) == ()
 
 
@@ -330,12 +326,6 @@ def test_instruction_fragments_and_json_overlays_are_machine_scoped():
     remote = render(root, "remote")
     home = render(root, "home")
     work = render(root, "work")
-    assert b"gnarus-tts" not in remote[bundle_source("remote", "antigravity.md")]
-    assert b"gnarus-tts" in work[bundle_source("work", "antigravity.md")]
-    assert b"gnarus-tts" not in remote[bundle_source("remote", "claude.md")]
-    assert b"gnarus-tts" in work[bundle_source("work", "claude.md")]
-    assert b"claude-implement" in work[bundle_source("work", "codex.md")]
-    assert b"claude-implement" not in remote[bundle_source("remote", "codex.md")]
     assert b'"context7-mcp"' in remote[bundle_source("remote", "opencode.json")]
     assert b'"convex"' not in remote[bundle_source("remote", "opencode.json")]
     assert b'"convex"' in work[bundle_source("work", "opencode.json")]
@@ -495,7 +485,7 @@ def test_skill_inventory_covers_each_source_set():
     root = Path(__file__).resolve().parents[1]
     shared = {
         p.name
-        for p in (root / ".agents/skills").iterdir()
+        for p in (root / "profiles/disabled-skills").iterdir()
         if p.is_dir() and not p.is_symlink()
     }
     claude = {p.name for p in (root / ".claude.only/skills").iterdir() if p.is_dir()}
@@ -577,14 +567,14 @@ def test_install_desktop_in_empty_home_is_idempotent(tmp_path, machine):
     assert (home / ".gemini/GEMINI.md").resolve() == root / bundle_source(
         machine, "antigravity.md"
     )
-    assert (home / ".agents/skills/tts").resolve() == root / ".agents/skills/tts"
+    assert not (home / ".agents/skills/tts").is_symlink()
     for target in (
         ".agents/skills/computer-use",
         ".claude/skills/computer-use",
         ".config/opencode/skills/computer-use",
         ".gemini/config/skills/computer-use",
     ):
-        assert (home / target).resolve() == root / ".agents/skills/computer-use"
+        assert not (home / target).is_symlink()
     assert (
         home / ".config/opencode/tools/screenshot.ts"
     ).resolve() == root / ".config/opencode/tools/screenshot.ts"
@@ -613,7 +603,7 @@ def test_switching_work_to_remote_removes_desktop_capabilities(tmp_path):
     assert install(root, home, "remote") == ()
 
     assert install(root, home, "home")
-    assert (home / ".agents/skills/tts").exists()
+    assert not (home / ".agents/skills/tts").is_symlink()
     assert (home / ".config/opencode/tools/screenshot.ts").exists()
     assert not (home / ".local/bin/ghostty").exists()
 
@@ -903,7 +893,7 @@ def test_undo_restores_the_last_installed_machine(tmp_path):
     assert (home / ".claude/CLAUDE.md").resolve() == root / bundle_source(
         "work", "claude.md"
     )
-    assert (home / ".agents/skills/tts").resolve() == root / ".agents/skills/tts"
+    assert not (home / ".agents/skills/tts").is_symlink()
     assert (
         home / ".config/opencode/tools/screenshot.ts"
     ).resolve() == root / ".config/opencode/tools/screenshot.ts"
