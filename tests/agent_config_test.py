@@ -6,6 +6,16 @@ from machine_bundle import bundle_source, render
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_where_are_we_report_layout():
+    skill = (ROOT / "profiles/skills/where-are-we/SKILL.md").read_text()
+    labels = [
+        line.split("** ", 1)[0] if line.startswith("**") else line
+        for line in skill.splitlines()
+        if line.startswith(("**", "#"))
+    ]
+    assert labels == ["**Goal:", "**Status:", "### Progress", "### Remaining", "### Blockers", "**Next:"]
+
+
 def test_opencode_uses_only_explicitly_composed_skills():
     assert (
         "export OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=true"

@@ -437,11 +437,28 @@ PROPOSED += (
         ),
     )
 )
-# During the trial, remove old managed skill links on every machine.
+# Keep old link targets for cleanup, replacing only the manual commands below.
+MANUAL_COMMANDS = {
+    "draft-msg": CORE,
+    "where-are-we": CORE,
+    "full-send": NOT_WORK,
+}
+_manual_links = (
+    Spec(".claude.only/skills/council-review", ".claude/skills/council-review", CORE),
+) + tuple(
+    link
+    for name, machines in MANUAL_COMMANDS.items()
+    for link in (
+        Spec(f"profiles/skills/{name}", f".claude/skills/{name}", machines),
+        Spec(f"profiles/skills/{name}/SKILL.md", f".config/opencode/commands/{name}.md", machines),
+    )
+)
+_manual_targets = {link.target for link in _manual_links}
 PROPOSED = tuple(
     Spec(item.source, item.target, frozenset()) if "/skills/" in item.target else item
     for item in PROPOSED
-)
+    if item.target not in _manual_targets
+) + _manual_links
 PROPOSED += tuple(
     Spec(bundle_source(machine, name), target, frozenset({machine}))
     for machine in ("remote", "home", "work")

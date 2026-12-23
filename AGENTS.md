@@ -66,10 +66,12 @@ another model-backed agent to launch; Pi's `commit` tool uses the same command.
 
 Skills are specialized instructions loaded by AI assistants for specific tasks.
 
-During the minimal prompt trial, `machine_plan.py` retires managed skill
-links on every machine. Shared sources live in `profiles/disabled-skills/`
-outside project discovery. Claude and Codex sources remain in
-`.claude.only/skills/` and `.codex.only/skills/`.
+`profiles/skills/` supplies manual `/where-are-we` and `/draft-msg` commands
+for Claude and OpenCode on all machines, plus `/full-send` on remote and home.
+Work reserves `/full-send` for its external workflow. Claude also gets
+`/council-review` from `.claude.only/skills/`. Keep Claude's
+`disable-model-invocation: true` on these commands. Other managed skills
+stay disabled; shared archives live in `profiles/disabled-skills/`.
 
 ### MCP Servers
 

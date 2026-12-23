@@ -108,10 +108,33 @@ def test_proposed_machine_policy_exposes_only_available_capabilities():
     assert ".config/opencode/tools/screenshot.ts" not in remote
     assert ".config/opencode/opencode.json" in remote
     assert ".config/opencode/tools/screenshot.ts" in home & work
-    assert not any("/skills/" in target for target in remote | home | work)
     assert ".claude/rules/jbcontext.md" not in remote | home | work
     assert ".local/bin/ghostty" in work
     assert ".local/bin/ghostty" not in remote | home
+
+
+@pytest.mark.parametrize("machine", ["remote", "home", "work"])
+def test_only_manual_commands_are_installed(machine, tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    home = tmp_path / "home"
+    home.mkdir()
+    specs = tuple(s for s in PROPOSED if "/skills/" in s.target or "/commands/" in s.target)
+    shared = {"draft-msg", "where-are-we"}
+    if machine != "work":
+        shared.add("full-send")
+    claude = shared | {"council-review"}
+    effects = install(root, home, machine, specs)
+    assert {effect.target for effect in effects if isinstance(effect, Link)} == {
+        *(f".claude/skills/{name}" for name in claude),
+        *(f".config/opencode/commands/{name}.md" for name in shared),
+    }
+    for name in claude:
+        skill = home / f".claude/skills/{name}/SKILL.md"
+        metadata = skill.read_text().split("---", 2)[1].splitlines()
+        assert f"name: {name}" in metadata
+        assert "disable-model-invocation: true" in metadata
+        if name in shared:
+            assert skill.samefile(home / f".config/opencode/commands/{name}.md")
 
 
 @pytest.mark.parametrize("machine", ["remote", "home", "work"])
@@ -486,12 +509,15 @@ def test_skill_inventory_covers_each_source_set():
     shared = {
         p.name
         for p in (root / "profiles/disabled-skills").iterdir()
-        if p.is_dir() and not p.is_symlink()
+        if (p / "SKILL.md").is_file() and not p.is_symlink()
     }
+    active = {p.name for p in (root / "profiles/skills").iterdir() if p.is_dir()}
+    assert active == {"where-are-we", "draft-msg", "full-send"}
+    assert active.isdisjoint(shared)
     claude = {p.name for p in (root / ".claude.only/skills").iterdir() if p.is_dir()}
     # Keep land in the cleanup inventory after removing its archived source.
     assert "land" in SHARED_SKILLS
-    assert shared == (set(SHARED_SKILLS) - {"land"}) | {
+    assert shared | active == (set(SHARED_SKILLS) - {"land"}) | {
         "tts",
         "tmux-processes",
         "full-send",
