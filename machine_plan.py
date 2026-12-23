@@ -177,7 +177,8 @@ PROPOSED = (
     Spec(".config/nvim", ".config/nvim", CORE),
     Spec(".claude/hooks", ".claude/hooks", CORE),
     Spec(".claude/statusline-command.sh", ".claude/statusline-command.sh", CORE),
-    Spec(".claude/output-styles", ".claude/output-styles", CORE),
+    # Retired: kept so installs remove the old managed link.
+    Spec(".claude/output-styles", ".claude/output-styles", frozenset()),
     Spec(
         "profiles/core/.claude/agents/Explore.md",
         ".claude/agents/Explore.md",

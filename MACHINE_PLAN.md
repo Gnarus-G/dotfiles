@@ -26,7 +26,7 @@ One main branch holds both common sources and scoped overlays:
 | Output | Shared source | Desktop addition |
 | --- | --- | --- |
 | Antigravity prompt | `profiles/core/instructions.md` | `profiles/desktop/instructions.md` |
-| Claude / Pi prompt | Antigravity prompt + `profiles/core/evidence-first.md` | — |
+| Claude / Pi prompt | Antigravity prompt | — |
 | Codex prompt | Claude / Pi prompt | `profiles/desktop/codex.md` |
 | Claude settings | `profiles/core/.claude/settings.json` | `.claude/settings.json` |
 | MCP servers | `profiles/core/.config/mcp/mcp.json` | `profiles/desktop/.config/mcp/mcp.json` |
