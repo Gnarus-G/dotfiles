@@ -4,6 +4,9 @@
   },
   "editorMode": "vim",
   "syncClaudeAiSkills": false,
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
   "theme": "dark-ansi",
   "hooks": {
     "Stop": [

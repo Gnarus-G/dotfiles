@@ -45,5 +45,6 @@ def test_minimal_prompt_reaches_every_harness():
         assert opencode["instructions"] == ["~/.pi/agent/APPEND_SYSTEM.md"]
         claude = json.loads(bundle[bundle_source(machine, "claude-settings.json")])
         assert claude["syncClaudeAiSkills"] is False
+        assert claude["env"]["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"
         assert "outputStyle" not in claude
         assert "output-style.sh" not in json.dumps(claude["hooks"])
