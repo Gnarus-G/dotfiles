@@ -639,7 +639,7 @@ def test_canonical_mcp_servers_reach_every_desktop_harness(tmp_path):
     assert "context7-mcp" in opencode["mcp"]
 
 
-def test_remote_machine_carries_only_core_mcp_servers(tmp_path):
+def test_remote_machine_adds_visuals_only_to_opencode(tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
     home.mkdir()
@@ -664,7 +664,9 @@ def test_remote_machine_carries_only_core_mcp_servers(tmp_path):
     assert "[mcp_servers.playwright]" not in codex
     assert "[mcp_servers.convex]" not in codex
     opencode = json.loads((home / ".config/opencode/opencode.json").read_text())["mcp"]
-    assert set(opencode) == {"context7-mcp"}
+    assert set(opencode) == {"context7-mcp", "visuals"}
+    assert opencode["visuals"]["type"] == "local"
+    assert "http://127.0.0.1:17331" in opencode["visuals"]["command"][-1]
 
 
 def test_merging_keeps_the_harness_own_state():

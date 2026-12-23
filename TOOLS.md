@@ -69,3 +69,9 @@ atw open
 
 Under Hyprland `graphical-session.target` stays inactive, so the `work` Hyprland profile starts the service at login and the application entry starts it before opening the app. Use the upstream [connection instructions](https://github.com/Gnarus-G/athousandwords#mcp)
 to give each agent conversation its own workspace.
+
+The [remote OpenCode profile](profiles/remote/.config/opencode/opencode.json)
+shares the host's `visuals` workspace across sessions. Run the upstream
+[remote setup](https://github.com/Gnarus-G/athousandwords#agents-on-other-machines)
+from the desktop using the remote's `hostname -f` as the SSH target so the
+connection filename matches. Check `visuals` in `/mcps` on the remote.

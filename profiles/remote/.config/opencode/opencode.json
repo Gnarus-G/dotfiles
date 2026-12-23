@@ -1,0 +1,12 @@
+{
+  "mcp": {
+    "visuals": {
+      "type": "local",
+      "command": [
+        "sh",
+        "-c",
+        "exec \"$HOME/.local/bin/atw\" --connection \"$HOME/.config/atw/$(hostname -f).atw.json\" --url http://127.0.0.1:17331 mcp"
+      ]
+    }
+  }
+}
