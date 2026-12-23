@@ -489,7 +489,9 @@ def test_skill_inventory_covers_each_source_set():
         if p.is_dir() and not p.is_symlink()
     }
     claude = {p.name for p in (root / ".claude.only/skills").iterdir() if p.is_dir()}
-    assert shared == set(SHARED_SKILLS) | {
+    # Keep land in the cleanup inventory after removing its archived source.
+    assert "land" in SHARED_SKILLS
+    assert shared == (set(SHARED_SKILLS) - {"land"}) | {
         "tts",
         "tmux-processes",
         "full-send",
