@@ -311,16 +311,12 @@ def main():
 
     stage_paths(args.paths)
 
-    if (
-        subprocess.run(["git", "diff", "--staged", "--quiet"], check=False).returncode
-        == 0
-    ):
+    diff_text = subprocess.check_output(
+        ["git", "diff", "--staged", "--", *args.paths], text=True
+    )
+    if not diff_text:
         logger.error("No staged changes")
-        sys.exit(1)
-
-    diff_text = subprocess.run(
-        ["git", "diff", "--staged"], capture_output=True, text=True, check=False
-    ).stdout
+        return 1
     history = subprocess.run(
         ["git", "log", "-10", "--format=%B%n---"],
         capture_output=True,

@@ -23,17 +23,13 @@ def test_opencode_uses_only_explicitly_composed_skills():
     )
 
 
-def test_commit_skills_reach_subscription_fallback_without_model_wrapper():
-    for source in (
-        "profiles/disabled-skills/commit/SKILL.md",
-        ".claude.only/skills/commit/SKILL.md",
-    ):
-        skill = (ROOT / source).read_text()
-        assert "git-ac -y -- <paths>" in skill
-        assert "Codex subscription" in skill
-        assert "Ollama" in skill
-        assert "context: fork" not in skill
-        assert "delegate to" not in skill
+def test_commit_skill_reaches_subscription_fallback_without_model_wrapper():
+    skill = (ROOT / "profiles/skills/commit/SKILL.md").read_text()
+    assert "git-ac -y -- <paths>" in skill
+    assert "Codex subscription" in skill
+    assert "Ollama" in skill
+    assert "context: fork" not in skill
+    assert "delegate to" not in skill
 
 
 def test_opencode_explicit_commit_agent_uses_openai():

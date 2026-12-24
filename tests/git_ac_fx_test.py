@@ -121,6 +121,49 @@ def run_git_ac(repo, env, *flags):
     return result, time.monotonic() - start
 
 
+def test_explicit_paths_isolate_prompt_commit_and_index(workspace):
+    repo, env = workspace
+    env.update(
+        GIT_AUTHOR_NAME="Test", GIT_AUTHOR_EMAIL="test@example.org",
+        GIT_COMMITTER_NAME="Test", GIT_COMMITTER_EMAIL="test@example.org",
+    )
+    # The unrelated file has different staged and working-tree contents.
+    (repo / "change.txt").write_text("unstaged edit")
+    (repo / "selected file.txt").write_text("intended change")
+
+    result, _ = run_git_ac(repo, env, "-y", "--", "selected file.txt")
+
+    assert result.returncode == 0, result.stderr
+    prompt = json.loads(Path(env["CAPTURE"]).read_text())["prompt"]
+    assert "intended change" in prompt
+    assert "work in progress" not in prompt
+    assert "unstaged edit" not in prompt
+    assert "change.txt" not in prompt
+    assert subprocess.check_output(
+        ["git", "ls-tree", "--name-only", "HEAD"], cwd=repo, text=True
+    ) == "selected file.txt\n"
+    assert subprocess.check_output(
+        ["git", "show", ":change.txt"], cwd=repo, text=True
+    ) == "work in progress"
+    assert (repo / "change.txt").read_text() == "unstaged edit"
+
+
+def test_unchanged_selection_skips_provider_with_unrelated_staging(workspace):
+    repo, env = workspace
+    subprocess.run(
+        ["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+         "commit", "-qm", "Initial file"], cwd=repo, check=True,
+    )
+    (repo / "other.txt").write_text("unrelated")
+    subprocess.run(["git", "add", "other.txt"], cwd=repo, check=True)
+
+    result, _ = run_git_ac(repo, env, "-n", "--", "change.txt")
+
+    assert result.returncode == 1
+    assert "No staged changes" in result.stderr
+    assert not Path(env["CAPTURE"]).exists()
+
+
 def assert_no_commit(repo):
     assert (
         subprocess.run(

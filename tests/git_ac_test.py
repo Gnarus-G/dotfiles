@@ -192,11 +192,10 @@ def test_commit_command_limits_commit_to_explicit_paths():
     ]
 
 
-def test_all_commit_harnesses_use_one_git_ac_call():
+def test_commit_agents_use_one_git_ac_call():
     root = Path(__file__).resolve().parents[1]
     harnesses = (
         root / ".config" / "opencode" / "agent" / "commit.md",
-        root / ".claude.only" / "skills" / "commit" / "SKILL.md",
         root / ".codex" / "agents" / "commit.toml",
     )
 

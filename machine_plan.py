@@ -213,11 +213,11 @@ PROPOSED = (
         DESKTOP,
     ),
     Spec(".pi/agent/models.json", ".pi/agent/models.json", CORE),
-    Spec(".config/opencode/command/fc.md", ".pi/agent/prompts/fc.md", CORE),
+    Spec("profiles/skills/fc/SKILL.md", ".pi/agent/prompts/fc.md", CORE),
     Spec(
         ".config/opencode/command/fact-check.md",
         ".pi/agent/prompts/fact-check.md",
-        CORE,
+        frozenset(),
     ),
     Spec(".zshrc", ".zshrc", CORE),
     Spec(".local/bin/git-ac", ".local/bin/git-ac", CORE),
@@ -334,7 +334,7 @@ PROPOSED = (
     Spec(
         ".config/opencode/skills/tmux-plugin",
         ".config/opencode/skills/tmux-plugin",
-        DESKTOP,
+        frozenset(),
     ),
     Spec(
         ".config/opencode/tools/screenshot.ts",
@@ -368,38 +368,32 @@ PROPOSED = (
 # Retain the previous skill inventory for cleanup and rollback.
 SHARED_SKILLS = (
     "commit",
+    "debug",
     "draft-msg",
-    "fact-check",
     "fc",
-    "fix-loop",
     "frontend-design",
     "fsm-events-actions-style",
     "gnarus-review",
-    "gnarus-good-code",
-    "goal",
     "land",
-    "machine-config",
-    "ollama-gpu-installation",
-    "one-sentence",
-    "revise-prompts",
+    "revise-instructions",
     "simple",
-    "systematic-debugging",
     "tdd",
     "ui-review",
     "where-are-we",
 )
 CLAUDE_SKILLS = (
-    "codex-computer-use",
-    "codex-implement",
     "codex-review",
-    "codex-second-opinion",
-    "commit",
+    "second-opinion",
     "council-review",
 )
 # Keep retired targets known so installs remove their old managed links.
 PROPOSED += tuple(
     Spec(f".agents/skills/{name}", f"{directory}/{name}", frozenset())
-    for name in ("syllogism", "ship", "prompt-correction")
+    for name in (
+        "syllogism", "ship", "prompt-correction", "revise-prompts",
+        "gnarus-good-code", "one-sentence", "machine-config", "systematic-debugging", "goal",
+        "fact-check", "fix-loop", "ollama-gpu-installation",
+    )
     for directory in (
         ".agents/skills",
         ".claude/skills",
@@ -429,21 +423,34 @@ PROPOSED += (
         Spec(f".claude.only/skills/{name}", f".claude/skills/{name}", CORE)
         for name in CLAUDE_SKILLS
     )
+    + tuple(
+        Spec(f".claude.only/skills/{name}", f".claude/skills/{name}", frozenset())
+        for name in ("codex-computer-use", "codex-implement", "codex-second-opinion")
+    )
     + (
         Spec(
             ".codex.only/skills/claude-implement",
             ".agents/skills/claude-implement",
-            CORE,
+            frozenset(),
         ),
     )
 )
 # Keep old link targets for cleanup, replacing only the manual commands below.
 MANUAL_COMMANDS = {
+    "computer-use": DESKTOP,
+    "tts": DESKTOP,
+    "delegate-implementation": CORE,
+    "fc": CORE,
     "draft-msg": CORE,
+    "verify": CORE,
+    "ui-review": CORE,
     "where-are-we": CORE,
     "full-send": NOT_WORK,
 }
 _manual_links = (
+    Spec("profiles/skills/commit", ".claude/skills/commit", CORE),
+    Spec(".claude.only/skills/second-opinion", ".claude/skills/second-opinion", CORE),
+    Spec(".claude.only/skills/codex-review", ".claude/skills/codex-review", CORE),
     Spec(".claude.only/skills/council-review", ".claude/skills/council-review", CORE),
 ) + tuple(
     link
@@ -459,6 +466,11 @@ PROPOSED = tuple(
     for item in PROPOSED
     if item.target not in _manual_targets
 ) + _manual_links
+# Herdr handoffs can also be triggered by commands that require human input.
+PROPOSED += tuple(
+    Spec("profiles/skills/herdr", f"{directory}/herdr", CORE)
+    for directory in (".claude/skills", ".config/opencode/skills")
+)
 PROPOSED += tuple(
     Spec(bundle_source(machine, name), target, frozenset({machine}))
     for machine in ("remote", "home", "work")

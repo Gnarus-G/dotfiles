@@ -15,7 +15,7 @@ This is the desired tool inventory for new machines, not an installation script.
 | Native Qt apps            | `qt5-wayland`, `qt6-wayland`                                                                         | Package names vary by distribution.                                                                                                                                        |
 | Fonts                     | a Nerd Font, Noto fonts (including emoji and CJK), Atkinson Hyperlegible Mono                        | Arch examples: `ttf-firacode-nerd`, `noto-fonts-emoji`, `noto-fonts-cjk`, `noto-fonts-extra`; `.local/bin/getfonts.sh` installs the additional fonts used by the dotfiles. |
 | Shell                     | `zsh`, Oh My Zsh, `zsh-autosuggestions`, `zsh-syntax-highlighting`                                   | The two plugins go in the Oh My Zsh custom plugins directory.                                                                                                              |
-| Terminal workflow         | `tmux`, gpakosz's `.tmux` config                                                                     | Link its `.tmux.conf` as `~/.tmux.conf` before `./dev --machine home` links `.tmux.conf.local`.                                                                            |
+| Desktop terminal workflow | Herdr | Home and work link `.config/herdr/config.toml` and the OpenCode integration. |
 | CLI extras                | `x-cmd`                                                                                              | Loaded lazily by `.zshrc` when installed.                                                                                                                                 |
 
 ## Optional — wanted
@@ -42,6 +42,17 @@ These are chosen additions, not prerequisites for `./dev --machine <machine>`; i
 | Stable Diffusion        | AUTOMATIC1111 Stable Diffusion Web UI          | Clone under `~/d`, install its compatible Python version, then run `webui.sh`; Forge is an optional remote/branch for that checkout. |
 | OpenCode browser plugin | Chrome extension and broker                    | See [browser plugin setup](.config/opencode/browser-plugin-setup.md).                                                                |
 | Visual companion        | [A Thousand Words](https://github.com/Gnarus-G/athousandwords) | See the build and service setup below. |
+
+For local inference, see [Ollama GPU setup and troubleshooting](docs/ollama.md).
+
+### Legacy tmux sessions
+
+For gpakosz's `.tmux` setup, link its `.tmux.conf` as `~/.tmux.conf` before
+the desktop installer links `.tmux.conf.local`.
+
+In OpenCode, `/tmux-panes` lists panes and `/tmux-pane <index|%id|target>`
+selects one. `@pane` captures the selection and `@pane:%351` captures a specific
+pane by ID. Use `/tmux-help` for details. Only capture known safe output.
 
 ### A Thousand Words
 

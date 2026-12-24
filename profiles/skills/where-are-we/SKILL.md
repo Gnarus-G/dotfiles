@@ -4,7 +4,8 @@ description: Report verified progress, blockers and the next step for the curren
 disable-model-invocation: true
 ---
 
-Read only. Check the named effort or current task against its success criteria.
+Read only. Check progress against the active goal and its success criteria when available.
+If the user names a different effort or no goal is available, use the named effort or current task.
 Verify relevant code, PRs, reviews, CI and running versions. Never edit or start the next task.
 
 Use exactly this Markdown layout, in order, with no preamble or closing remarks:

@@ -114,20 +114,28 @@ def test_proposed_machine_policy_exposes_only_available_capabilities():
 
 
 @pytest.mark.parametrize("machine", ["remote", "home", "work"])
-def test_only_manual_commands_are_installed(machine, tmp_path):
+def test_manual_commands_and_herdr_are_installed(machine, tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
     home.mkdir()
     specs = tuple(s for s in PROPOSED if "/skills/" in s.target or "/commands/" in s.target)
-    shared = {"draft-msg", "where-are-we"}
+    shared = {"draft-msg", "where-are-we", "fc", "verify", "delegate-implementation", "ui-review"}
+    if machine in ("home", "work"):
+        shared.update({"computer-use", "tts"})
     if machine != "work":
         shared.add("full-send")
-    claude = shared | {"council-review"}
+    claude = shared | {"commit", "council-review", "codex-review", "second-opinion"}
     effects = install(root, home, machine, specs)
     assert {effect.target for effect in effects if isinstance(effect, Link)} == {
+        ".claude/skills/herdr",
+        ".config/opencode/skills/herdr",
         *(f".claude/skills/{name}" for name in claude),
         *(f".config/opencode/commands/{name}.md" for name in shared),
     }
+    for directory in (".claude/skills", ".config/opencode/skills"):
+        skill = home / directory / "herdr/SKILL.md"
+        assert skill.samefile(root / "profiles/skills/herdr/SKILL.md")
+        assert "disable-model-invocation: true" not in skill.read_text()
     for name in claude:
         skill = home / f".claude/skills/{name}/SKILL.md"
         metadata = skill.read_text().split("---", 2)[1].splitlines()
@@ -188,9 +196,10 @@ def test_review_models_are_installed_as_explicit_role_configs(machine, tmp_path)
     assert "name: council-reviewer\n" in reviewer
     assert "model: fable\n" in reviewer
     assert "effort: high\n" in reviewer
-    for name in ("council-review", "codex-review"):
+    for name in ("council-review", "codex-review", "second-opinion"):
         skill = (root / f".claude.only/skills/{name}/SKILL.md").read_text()
         assert "codex exec --profile review" in skill
+        assert "danger-full-access" not in skill
         assert 'model_reasoning_effort="high"' not in skill
     assert install(root, home, machine, specs) == ()
 
@@ -512,20 +521,25 @@ def test_skill_inventory_covers_each_source_set():
         if (p / "SKILL.md").is_file() and not p.is_symlink()
     }
     active = {p.name for p in (root / "profiles/skills").iterdir() if p.is_dir()}
-    assert active == {"where-are-we", "draft-msg", "full-send"}
+    assert active == {
+        "where-are-we", "draft-msg", "full-send", "fc", "verify", "ui-review",
+        "delegate-implementation", "herdr", "computer-use", "tts", "commit",
+    }
     assert active.isdisjoint(shared)
     claude = {p.name for p in (root / ".claude.only/skills").iterdir() if p.is_dir()}
     # Keep land in the cleanup inventory after removing its archived source.
     assert "land" in SHARED_SKILLS
     assert shared | active == (set(SHARED_SKILLS) - {"land"}) | {
         "tts",
-        "tmux-processes",
+        "herdr",
         "full-send",
+        "delegate-implementation",
+        "verify",
         "computer-use",
     }
     assert claude == set(CLAUDE_SKILLS)
     assert {item.target for item in PROPOSED} >= {
-        f".config/opencode/skills/{name}" for name in shared - {"tmux-processes"}
+        f".config/opencode/skills/{name}" for name in shared
     }
     assert {item.target for item in PROPOSED} >= {
         f".gemini/config/skills/{name}" for name in shared
@@ -596,9 +610,11 @@ def test_install_desktop_in_empty_home_is_idempotent(tmp_path, machine):
         machine, "antigravity.md"
     )
     assert not (home / ".agents/skills/tts").is_symlink()
+    assert (home / ".claude/skills/computer-use/wayland.md").samefile(
+        root / "profiles/skills/computer-use/wayland.md"
+    )
     for target in (
         ".agents/skills/computer-use",
-        ".claude/skills/computer-use",
         ".config/opencode/skills/computer-use",
         ".gemini/config/skills/computer-use",
     ):
@@ -620,6 +636,10 @@ def test_switching_work_to_remote_removes_desktop_capabilities(tmp_path):
     install(root, home, "work")
 
     assert install(root, home, "remote")
+    assert not (home / ".claude/skills/computer-use").is_symlink()
+    assert not (home / ".config/opencode/commands/computer-use.md").is_symlink()
+    assert not (home / ".claude/skills/tts").is_symlink()
+    assert not (home / ".config/opencode/commands/tts.md").is_symlink()
     assert (home / ".claude/CLAUDE.md").resolve() == root / bundle_source(
         "remote", "claude.md"
     )

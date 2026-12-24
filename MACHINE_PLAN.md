@@ -15,7 +15,8 @@ Apply the corresponding machine policy with `./dev --machine remote`,
 `./dev --machine remote --home /path/to/sandbox-home`.
 
 The inventory covers agent skills, tools, instructions, and configs. Remote receives core agent
-instructions and config without desktop, speech, tmux, or Herdr integration;
+instructions and config including the Herdr handoff skill, without desktop,
+speech, tmux, or Herdr desktop plugins;
 home and work receive the existing desktop sources, with the work-only Ghostty
 launcher added on work. Tests enumerate the skill sources and OpenCode
 configuration tree to catch inventory omissions.
@@ -36,10 +37,7 @@ One main branch holds both common sources and scoped overlays:
 writes only the seven machine-specific outputs under the ignored
 `.machine-generated/<machine>/` directory and links them into the home. JSON
 objects merge recursively; arrays and scalars replace their base values.
-The `machine-config` skill describes where to put a new tool's instructions,
-JSON fields, and capability links. For example, desktop MCP servers (`convex`,
-`playwright`) appear in home/work configs while `remote` receives only the core
-MCP servers (`context7-mcp`).
+
 Antigravity CLI settings are merged into the regular
 `~/.gemini/antigravity-cli/settings.json` file from
 `profiles/core/.gemini/antigravity-cli/settings.json` and
@@ -52,6 +50,22 @@ read the rendered `.machine-generated/<machine>/mcp.json` file; `mcp_servers.py`
 merges the same machine-scoped entries into `~/.claude.json`,
 `~/.codex/config.toml`, and `~/.gemini/config/mcp_config.json`, which those
 harnesses own and rewrite.
+
+## Add or change a tool
+
+1. Check which files the tool reads and rewrites. Choose the scope for each
+   change: all machines, both desktops, or one machine. Keep desktop-only
+   commands and their instructions out of remote.
+2. Edit the sources in the table above. For a single machine, use
+   `profiles/<machine>/` with `instructions.md`, `codex.md`,
+   `.claude/settings.json`, or `.config/opencode/opencode.json` as appropriate.
+   Never edit or commit rendered files under `.machine-generated/`.
+3. Register new composed outputs in `machine_bundle.py` and their targets in
+   `machine_plan.py`. Whole-file links need only a scoped `Spec` in the plan.
+   Keep retired targets with an empty machine set to clean up old managed links.
+4. Run the three previews above and check the builds, links and removals.
+   Run `uv run --with pytest python -m pytest tests/machine_plan_test.py -q`.
+   After installing on the intended machine, verify the effective configuration.
 
 ## Resolve local conflicts
 

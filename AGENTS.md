@@ -58,7 +58,7 @@ overlays) into that regular file on every machine
 The shared fx `commit` profile lives in `.fx/agents/commit/` and is linked to
 `~/.fx/agents/commit` on every machine; saved profiles require an fx version
 that supports agent profiles (the installed 0.0.16 does not).
-The archived commit skills run `git-ac` directly: message generation
+Claude's manual `/commit` skill in `profiles/skills/commit/` runs `git-ac` directly: message generation
 uses the Codex subscription first and falls back to Ollama, without requiring
 another model-backed agent to launch; Pi's `commit` tool uses the same command.
 
@@ -66,12 +66,15 @@ another model-backed agent to launch; Pi's `commit` tool uses the same command.
 
 Skills are specialized instructions loaded by AI assistants for specific tasks.
 
-`profiles/skills/` supplies manual `/where-are-we` and `/draft-msg` commands
-for Claude and OpenCode on all machines, plus `/full-send` on remote and home.
-Work reserves `/full-send` for its external workflow. Claude also gets
-`/council-review` from `.claude.only/skills/`. Keep Claude's
-`disable-model-invocation: true` on these commands. Other managed skills
-stay disabled; shared archives live in `profiles/disabled-skills/`.
+`profiles/skills/` supplies manual `/where-are-we`, `/fc`, `/verify`, `/ui-review`,
+`/delegate-implementation` and `/draft-msg` commands
+for Claude and OpenCode on all machines, plus `/full-send` on remote and home
+and `/computer-use` and `/tts` on home and work.
+Pi also gets `/fc`. Work reserves `/full-send` for its external workflow. Claude also gets
+`/codex-review`, `/council-review` and `/second-opinion` from `.claude.only/skills/`. Keep Claude's
+`disable-model-invocation: true` on these commands. Claude and OpenCode can
+automatically use `herdr` for human input. Other managed skills stay disabled;
+shared archives live in `profiles/disabled-skills/`.
 
 ### MCP Servers
 
