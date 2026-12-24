@@ -119,7 +119,10 @@ def test_manual_commands_and_herdr_are_installed(machine, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
     specs = tuple(s for s in PROPOSED if "/skills/" in s.target or "/commands/" in s.target)
-    shared = {"draft-msg", "where-are-we", "fc", "verify", "delegate-implementation", "ui-review"}
+    shared = {
+        "draft-msg", "where-are-we", "fc", "verify", "delegate-implementation",
+        "ui-review", "simple", "gnarus-review", "frontend-design", "fsm",
+    }
     if machine in ("home", "work"):
         shared.update({"computer-use", "tts"})
     if machine != "work":
@@ -522,8 +525,8 @@ def test_skill_inventory_covers_each_source_set():
     }
     active = {p.name for p in (root / "profiles/skills").iterdir() if p.is_dir()}
     assert active == {
-        "where-are-we", "draft-msg", "full-send", "fc", "verify", "ui-review",
-        "delegate-implementation", "herdr", "computer-use", "tts", "commit",
+        "where-are-we", "draft-msg", "full-send", "fc", "verify", "ui-review", "simple", "gnarus-review",
+        "delegate-implementation", "herdr", "computer-use", "tts", "commit", "frontend-design", "fsm",
     }
     assert active.isdisjoint(shared)
     claude = {p.name for p in (root / ".claude.only/skills").iterdir() if p.is_dir()}

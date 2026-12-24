@@ -8,11 +8,13 @@ Confirm the user has approved the plan, target environment and success criteria 
 Ask only for missing decisions. Production requires explicit authorization for this task.
 Proceed within that scope unless blocked or a repository gate requires further approval.
 
-Implement and verify the change in a fresh worktree.
-Open a PR, review the final diff and address verified findings.
-Squash-merge once CI and review are clean and repository rules permit.
+Implement and test the change in a fresh worktree. Open a PR.
+Give one independent reviewer the diff and goal. Use a council only if requested or required.
+Address verified findings and have the reviewer check any revisions.
+Squash-merge only when the final diff has passed independent review, CI is green and repository rules permit.
+
 Deploy the merged build to the approved environment following repository procedures.
-Confirm the running version and verify the agreed behavior there.
-If deployment or verification fails or cannot be confirmed, stop and report the last verified state and blocker.
+Have a separate agent confirm the running version and independently test the agreed success criteria there.
+If review is unavailable or deployment or verification fails or is inconclusive, stop and report the last verified state and blocker.
 On success, report the PR, environment, running version and evidence for the success criteria.
 Clean up the worktree.

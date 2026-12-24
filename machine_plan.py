@@ -372,7 +372,7 @@ SHARED_SKILLS = (
     "draft-msg",
     "fc",
     "frontend-design",
-    "fsm-events-actions-style",
+    "fsm",
     "gnarus-review",
     "land",
     "revise-instructions",
@@ -392,7 +392,7 @@ PROPOSED += tuple(
     for name in (
         "syllogism", "ship", "prompt-correction", "revise-prompts",
         "gnarus-good-code", "one-sentence", "machine-config", "systematic-debugging", "goal",
-        "fact-check", "fix-loop", "ollama-gpu-installation",
+        "fact-check", "fix-loop", "ollama-gpu-installation", "fsm-events-actions-style",
     )
     for directory in (
         ".agents/skills",
@@ -443,6 +443,10 @@ MANUAL_COMMANDS = {
     "fc": CORE,
     "draft-msg": CORE,
     "verify": CORE,
+    "simple": CORE,
+    "gnarus-review": CORE,
+    "frontend-design": CORE,
+    "fsm": CORE,
     "ui-review": CORE,
     "where-are-we": CORE,
     "full-send": NOT_WORK,
