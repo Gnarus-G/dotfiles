@@ -213,12 +213,6 @@ PROPOSED = (
         DESKTOP,
     ),
     Spec(".pi/agent/models.json", ".pi/agent/models.json", CORE),
-    Spec("profiles/skills/fc/SKILL.md", ".pi/agent/prompts/fc.md", CORE),
-    Spec(
-        ".config/opencode/command/fact-check.md",
-        ".pi/agent/prompts/fact-check.md",
-        frozenset(),
-    ),
     Spec(".zshrc", ".zshrc", CORE),
     Spec(".local/bin/git-ac", ".local/bin/git-ac", CORE),
     Spec(
@@ -297,45 +291,7 @@ PROPOSED = (
         ".config/opencode/browser-plugin-setup.md",
         DESKTOP,
     ),
-    Spec(
-        ".config/opencode/skills/.gitignore", ".config/opencode/skills/.gitignore", CORE
-    ),
-    # Work machines get agent-skills' full-send, which builds on its /work.
-    Spec(".agents/skills/full-send", ".agents/skills/full-send", NOT_WORK),
-    Spec(".agents/skills/full-send", ".claude/skills/full-send", NOT_WORK),
-    Spec(".agents/skills/full-send", ".config/opencode/skills/full-send", NOT_WORK),
-    Spec(".agents/skills/full-send", ".gemini/config/skills/full-send", NOT_WORK),
-    Spec(".agents/skills/tts", ".agents/skills/tts", DESKTOP),
-    Spec(".agents/skills/tts", ".claude/skills/tts", DESKTOP),
-    Spec(".agents/skills/tts", ".config/opencode/skills/tts", DESKTOP),
-    Spec(".agents/skills/tts", ".gemini/config/skills/tts", DESKTOP),
-    Spec(".agents/skills/computer-use", ".agents/skills/computer-use", DESKTOP),
-    Spec(".agents/skills/computer-use", ".claude/skills/computer-use", DESKTOP),
-    Spec(
-        ".agents/skills/computer-use", ".config/opencode/skills/computer-use", DESKTOP
-    ),
-    Spec(".agents/skills/computer-use", ".gemini/config/skills/computer-use", DESKTOP),
     Spec(".config/himither", ".config/himither", DESKTOP),
-    Spec(
-        ".agents/skills/tmux-processes",
-        ".agents/skills/tmux-processes",
-        DESKTOP,
-    ),
-    Spec(
-        ".agents/skills/tmux-processes",
-        ".claude/skills/tmux-processes",
-        DESKTOP,
-    ),
-    Spec(
-        ".agents/skills/tmux-processes",
-        ".gemini/config/skills/tmux-processes",
-        DESKTOP,
-    ),
-    Spec(
-        ".config/opencode/skills/tmux-plugin",
-        ".config/opencode/skills/tmux-plugin",
-        frozenset(),
-    ),
     Spec(
         ".config/opencode/tools/screenshot.ts",
         ".config/opencode/tools/screenshot.ts",
@@ -365,116 +321,46 @@ PROPOSED = (
     ),
 )
 
-# Retain the previous skill inventory for cleanup and rollback.
-SHARED_SKILLS = (
-    "commit",
-    "debug",
-    "draft-msg",
-    "fc",
-    "frontend-design",
-    "fsm",
-    "gnarus-review",
-    "land",
-    "revise-instructions",
-    "simple",
-    "tdd",
-    "ui-review",
-    "where-are-we",
-)
-CLAUDE_SKILLS = (
-    "codex-review",
-    "second-opinion",
-    "council-review",
-)
-# Keep retired targets known so installs remove their old managed links.
-PROPOSED += tuple(
-    Spec(f".agents/skills/{name}", f"{directory}/{name}", frozenset())
-    for name in (
-        "syllogism", "ship", "prompt-correction", "revise-prompts",
-        "gnarus-good-code", "one-sentence", "machine-config", "systematic-debugging", "goal",
-        "fact-check", "fix-loop", "ollama-gpu-installation", "fsm-events-actions-style",
-    )
-    for directory in (
-        ".agents/skills",
-        ".claude/skills",
-        ".config/opencode/skills",
-        ".gemini/config/skills",
-    )
-)
-PROPOSED += (
-    tuple(
-        Spec(f".agents/skills/{name}", f".agents/skills/{name}", CORE)
-        for name in SHARED_SKILLS
-    )
-    + tuple(
-        Spec(f".agents/skills/{name}", f".claude/skills/{name}", CORE)
-        for name in SHARED_SKILLS
-        if name != "commit"
-    )
-    + tuple(
-        Spec(f".agents/skills/{name}", f".config/opencode/skills/{name}", CORE)
-        for name in SHARED_SKILLS
-    )
-    + tuple(
-        Spec(f".agents/skills/{name}", f".gemini/config/skills/{name}", CORE)
-        for name in SHARED_SKILLS
-    )
-    + tuple(
-        Spec(f".claude.only/skills/{name}", f".claude/skills/{name}", CORE)
-        for name in CLAUDE_SKILLS
-    )
-    + tuple(
-        Spec(f".claude.only/skills/{name}", f".claude/skills/{name}", frozenset())
-        for name in ("codex-computer-use", "codex-implement", "codex-second-opinion")
-    )
-    + (
-        Spec(
-            ".codex.only/skills/claude-implement",
-            ".agents/skills/claude-implement",
-            frozenset(),
-        ),
-    )
-)
-# Keep old link targets for cleanup, replacing only the manual commands below.
-MANUAL_COMMANDS = {
-    "computer-use": DESKTOP,
-    "tts": DESKTOP,
-    "delegate-implementation": CORE,
-    "fc": CORE,
-    "draft-msg": CORE,
-    "verify": CORE,
-    "simple": CORE,
-    "gnarus-review": CORE,
-    "frontend-design": CORE,
-    "fsm": CORE,
-    "ui-review": CORE,
-    "where-are-we": CORE,
-    "full-send": NOT_WORK,
+# Every skill has one source under profiles/skills/<name>.
+CLAUDE_ONLY = (".claude/skills/{name}",)
+MANUAL = CLAUDE_ONLY + (".config/opencode/commands/{name}.md",)
+AUTOMATIC = CLAUDE_ONLY + (".config/opencode/skills/{name}",)
+DISABLED = (frozenset(), MANUAL)
+SKILLS = {
+    "codex-review": (CORE, CLAUDE_ONLY),
+    "commit": (CORE, CLAUDE_ONLY),
+    "computer-use": (DESKTOP, MANUAL),
+    "council-review": (CORE, CLAUDE_ONLY),
+    "debug": DISABLED,
+    "delegate-implementation": (CORE, MANUAL),
+    "draft-msg": (CORE, MANUAL),
+    "fc": (CORE, MANUAL + (".pi/agent/prompts/{name}.md",)),
+    "frontend-design": (CORE, MANUAL),
+    "fsm": (CORE, MANUAL),
+    "full-send": (NOT_WORK, MANUAL),  # Work has its own workflow.
+    "gnarus-review": (CORE, MANUAL),
+    "herdr": (CORE, AUTOMATIC),
+    "revise-instructions": DISABLED,
+    "second-opinion": (CORE, CLAUDE_ONLY),
+    "simple": (CORE, MANUAL),
+    "tdd": DISABLED,
+    "tts": (DESKTOP, MANUAL),
+    "ui-review": (CORE, MANUAL),
+    "verify": (CORE, MANUAL),
+    "where-are-we": (CORE, MANUAL),
 }
-_manual_links = (
-    Spec("profiles/skills/commit", ".claude/skills/commit", CORE),
-    Spec(".claude.only/skills/second-opinion", ".claude/skills/second-opinion", CORE),
-    Spec(".claude.only/skills/codex-review", ".claude/skills/codex-review", CORE),
-    Spec(".claude.only/skills/council-review", ".claude/skills/council-review", CORE),
-) + tuple(
-    link
-    for name, machines in MANUAL_COMMANDS.items()
-    for link in (
-        Spec(f"profiles/skills/{name}", f".claude/skills/{name}", machines),
-        Spec(f"profiles/skills/{name}/SKILL.md", f".config/opencode/commands/{name}.md", machines),
-    )
-)
-_manual_targets = {link.target for link in _manual_links}
-PROPOSED = tuple(
-    Spec(item.source, item.target, frozenset()) if "/skills/" in item.target else item
-    for item in PROPOSED
-    if item.target not in _manual_targets
-) + _manual_links
-# Herdr handoffs can also be triggered by commands that require human input.
-PROPOSED += tuple(
-    Spec("profiles/skills/herdr", f"{directory}/herdr", CORE)
-    for directory in (".claude/skills", ".config/opencode/skills")
-)
+
+
+def _skill_links():
+    for name, (machines, targets) in SKILLS.items():
+        source = f"profiles/skills/{name}"
+        for template in targets:
+            target = template.format(name=name)
+            path = f"{source}/SKILL.md" if target.endswith(".md") else source
+            yield Spec(path, target, machines)
+
+
+PROPOSED += tuple(_skill_links())
 PROPOSED += tuple(
     Spec(bundle_source(machine, name), target, frozenset({machine}))
     for machine in ("remote", "home", "work")

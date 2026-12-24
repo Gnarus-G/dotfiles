@@ -66,15 +66,11 @@ another model-backed agent to launch; Pi's `commit` tool uses the same command.
 
 Skills are specialized instructions loaded by AI assistants for specific tasks.
 
-`profiles/skills/` supplies manual `/where-are-we`, `/fc`, `/verify`, `/ui-review`, `/simple`,
-`/gnarus-review`, `/frontend-design`, `/fsm`, `/delegate-implementation` and `/draft-msg` commands
-for Claude and OpenCode on all machines, plus `/full-send` on remote and home
-and `/computer-use` and `/tts` on home and work.
-Pi also gets `/fc`. Work reserves `/full-send` for its external workflow. Claude also gets
-`/codex-review`, `/council-review` and `/second-opinion` from `.claude.only/skills/`. Keep Claude's
-`disable-model-invocation: true` on these commands. Claude and OpenCode can
-automatically use `herdr` for human input. Other managed skills stay disabled;
-shared archives live in `profiles/disabled-skills/`.
+Keep each skill and its references in `profiles/skills/<name>/`, including disabled skills.
+Set machine scope and installation targets in `SKILLS` in `machine_plan.py`.
+Use `MANUAL` for Claude and OpenCode commands or `CLAUDE_ONLY` for Claude commands.
+Both require `disable-model-invocation: true` in `SKILL.md`. Only Herdr uses
+`AUTOMATIC` for human input. Use `DISABLED` to keep a skill without installing it.
 
 ### MCP Servers
 

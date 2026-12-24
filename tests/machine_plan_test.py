@@ -12,9 +12,8 @@ import mcp_servers
 from machine_bundle import Build, bundle_source, merge, render
 from machine_install import _describe, install
 from machine_plan import (
-    CLAUDE_SKILLS,
     PROPOSED,
-    SHARED_SKILLS,
+    SKILLS,
     Conflict,
     Link,
     Managed,
@@ -118,7 +117,8 @@ def test_manual_commands_and_herdr_are_installed(machine, tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
     home.mkdir()
-    specs = tuple(s for s in PROPOSED if "/skills/" in s.target or "/commands/" in s.target)
+    specs = tuple(s for s in PROPOSED if "/skills/" in s.target or "/commands/" in s.target
+                  or s.target == ".pi/agent/prompts/fc.md")
     shared = {
         "draft-msg", "where-are-we", "fc", "verify", "delegate-implementation",
         "ui-review", "simple", "gnarus-review", "frontend-design", "fsm",
@@ -132,9 +132,11 @@ def test_manual_commands_and_herdr_are_installed(machine, tmp_path):
     assert {effect.target for effect in effects if isinstance(effect, Link)} == {
         ".claude/skills/herdr",
         ".config/opencode/skills/herdr",
+        ".pi/agent/prompts/fc.md",
         *(f".claude/skills/{name}" for name in claude),
         *(f".config/opencode/commands/{name}.md" for name in shared),
     }
+    assert (home / ".pi/agent/prompts/fc.md").samefile(root / "profiles/skills/fc/SKILL.md")
     for directory in (".claude/skills", ".config/opencode/skills"):
         skill = home / directory / "herdr/SKILL.md"
         assert skill.samefile(root / "profiles/skills/herdr/SKILL.md")
@@ -149,36 +151,17 @@ def test_manual_commands_and_herdr_are_installed(machine, tmp_path):
 
 
 @pytest.mark.parametrize("machine", ["remote", "home", "work"])
-def test_trial_removes_managed_skills(machine, tmp_path):
+def test_disabling_a_skill_removes_managed_links(machine, tmp_path):
     root = Path(__file__).resolve().parents[1]
     home = tmp_path / "home"
-    directories = (
-        ".agents/skills",
-        ".claude/skills",
-        ".config/opencode/skills",
-        ".gemini/config/skills",
-    )
-    for directory in directories:
-        target = home / directory / "prompt-correction"
+    specs = tuple(s for s in PROPOSED if s.source.startswith("profiles/skills/tdd"))
+    assert {s.target for s in specs} == {".claude/skills/tdd", ".config/opencode/commands/tdd.md"}
+    for spec in specs:
+        target = home / spec.target
         target.parent.mkdir(parents=True)
-        target.symlink_to(root / ".agents/skills/prompt-correction")
-        (target.parent / "revise-prompts").symlink_to(root / ".agents/skills/revise-prompts")
-    targets = {
-        f"{directory}/{name}"
-        for directory in directories
-        for name in ("prompt-correction", "revise-prompts")
-    }
-    specs = tuple(item for item in PROPOSED if item.target in targets)
-
-    effects = install(root, home, machine, specs)
-
-    for directory in directories:
-        assert (
-            Remove(f"{directory}/prompt-correction", ".agents/skills/prompt-correction")
-            in effects
-        )
-        assert not (home / directory / "prompt-correction").is_symlink()
-        assert not (home / directory / "revise-prompts").is_symlink()
+        target.symlink_to(root / spec.source)
+    install(root, home, machine, specs)
+    assert all(not (home / spec.target).is_symlink() for spec in specs)
     assert install(root, home, machine, specs) == ()
 
 
@@ -200,7 +183,7 @@ def test_review_models_are_installed_as_explicit_role_configs(machine, tmp_path)
     assert "model: fable\n" in reviewer
     assert "effort: high\n" in reviewer
     for name in ("council-review", "codex-review", "second-opinion"):
-        skill = (root / f".claude.only/skills/{name}/SKILL.md").read_text()
+        skill = (root / f"profiles/skills/{name}/SKILL.md").read_text()
         assert "codex exec --profile review" in skill
         assert "danger-full-access" not in skill
         assert 'model_reasoning_effort="high"' not in skill
@@ -516,59 +499,30 @@ def test_switch_and_interrupted_relink_are_replanned_from_observation():
     )
 
 
-def test_skill_inventory_covers_each_source_set():
+def test_skill_inventory_covers_all_sources():
     root = Path(__file__).resolve().parents[1]
-    shared = {
-        p.name
-        for p in (root / "profiles/disabled-skills").iterdir()
-        if (p / "SKILL.md").is_file() and not p.is_symlink()
-    }
-    active = {p.name for p in (root / "profiles/skills").iterdir() if p.is_dir()}
-    assert active == {
-        "where-are-we", "draft-msg", "full-send", "fc", "verify", "ui-review", "simple", "gnarus-review",
-        "delegate-implementation", "herdr", "computer-use", "tts", "commit", "frontend-design", "fsm",
-    }
-    assert active.isdisjoint(shared)
-    claude = {p.name for p in (root / ".claude.only/skills").iterdir() if p.is_dir()}
-    # Keep land in the cleanup inventory after removing its archived source.
-    assert "land" in SHARED_SKILLS
-    assert shared | active == (set(SHARED_SKILLS) - {"land"}) | {
-        "tts",
-        "herdr",
-        "full-send",
-        "delegate-implementation",
-        "verify",
-        "computer-use",
-    }
-    assert claude == set(CLAUDE_SKILLS)
-    assert {item.target for item in PROPOSED} >= {
-        f".config/opencode/skills/{name}" for name in shared
-    }
-    assert {item.target for item in PROPOSED} >= {
-        f".gemini/config/skills/{name}" for name in shared
-    }
+    assert {p.parent.name for p in (root / "profiles/skills").glob("*/SKILL.md")} == set(SKILLS)
+    disabled = {name for name, (machines, _) in SKILLS.items() if not machines}
+    assert disabled == {"debug", "revise-instructions", "tdd"}
 
 
 def test_opencode_migration_accounts_for_all_top_level_entries():
     root = Path(__file__).resolve().parents[1] / ".config/opencode"
     targets = {item.target for item in PROPOSED}
     # Runtime/package-manager state stays local to each machine.
-    runtime = {"node_modules", "package.json", "package-lock.json", "bun.lock"}
+    runtime = {"node_modules", "package.json", "package-lock.json", "bun.lock", "skills"}
     for child in root.iterdir():
         if child.name in runtime:
             continue
-        if child.name in {"plugins", "skills", "tools"}:
+        if child.name in {"plugins", "tools"}:
             assert any(
                 target.startswith(f".config/opencode/{child.name}/")
                 for target in targets
             )
         else:
             assert f".config/opencode/{child.name}" in targets
-    for directory in ("plugins", "skills", "tools"):
+    for directory in ("plugins", "tools"):
         for child in (root / directory).iterdir():
-            # Installed skill links are local runtime state, not migration sources.
-            if directory == "skills" and child.is_symlink():
-                continue
             assert f".config/opencode/{directory}/{child.name}" in targets
 
 
