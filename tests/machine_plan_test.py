@@ -121,7 +121,7 @@ def test_manual_commands_and_herdr_are_installed(machine, tmp_path):
                   or s.target == ".pi/agent/prompts/fc.md")
     shared = {
         "draft-msg", "where-are-we", "fc", "verify", "delegate-implementation",
-        "ui-review", "simple", "gnarus-review", "frontend-design", "fsm",
+        "ui-review", "simple", "gnarus-review", "frontend-design", "fsm", "catch-up",
     }
     if machine in ("home", "work"):
         shared.update({"computer-use", "tts"})

@@ -327,6 +327,7 @@ MANUAL = CLAUDE_ONLY + (".config/opencode/commands/{name}.md",)
 AUTOMATIC = CLAUDE_ONLY + (".config/opencode/skills/{name}",)
 DISABLED = (frozenset(), MANUAL)
 SKILLS = {
+    "catch-up": (CORE, MANUAL),
     "codex-review": (CORE, CLAUDE_ONLY),
     "commit": (CORE, CLAUDE_ONLY),
     "computer-use": (DESKTOP, MANUAL),
